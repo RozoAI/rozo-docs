@@ -56,7 +56,7 @@ Remote MCP over streamable HTTP:
 https://mcp.rozo.ai/mcp
 ```
 
-It exposes four tools: `supported_coins`, `quote_invoice`, `create_deposit_order` and `payment_status`. The flow is `quote_invoice`, then `create_deposit_order`, then the user sends from their own wallet, then `payment_status`. The server holds no private keys and never custodies funds. Setup for Claude Code, Claude Desktop and Claude.ai is on the [ROZO Checkout](README.md#mcp-server) page.
+To pay an invoice it uses four tools: `supported_coins`, `quote_invoice`, `create_deposit_order` and `payment_status`. It also has read-only tools to find a service and a way to pay it (`payment_options`, `list_crypto_merchants`, `find_crypto_merchant`, which read the [service directory](https://checkout.rozo.ai/services) live) and Stellar wallet funding tools; the full list of 13 is on the [ROZO Checkout](README.md#mcp-server) page. The invoice flow is `quote_invoice`, then `create_deposit_order`, then the user sends from their own wallet, then `payment_status`. The server holds no private keys and never custodies funds. Setup for Claude Code, Claude Desktop and Claude.ai is on the [ROZO Checkout](README.md#mcp-server) page.
 
 ### 3. Raw HTTP
 
