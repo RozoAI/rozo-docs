@@ -23,7 +23,7 @@ MPP Router is mainnet-only. If the wallet needs funds first, choose a compatible
 
 ## Pay an existing invoice
 
-Use the [Checkout CLI, MCP or skill instructions](../products/checkout/README.md). Start with a quote, show the amount and payment method, then create an order within the user's authorization. The user's wallet supplies the payment; the Checkout MCP does not hold their private key or sign for them.
+Use the [Checkout CLI, MCP or skill instructions](../products/checkout/README.md). Checkout pays more than OpenRouter: the [service directory](https://checkout.rozo.ai/services) ([services.json](https://checkout.rozo.ai/services.json)) lists the services it can pay, and the MCP `payment_options` tool tells an agent whether the coin it holds can pay a given service. Start with a quote, show the amount and payment method, then create an order within the user's authorization. The user's wallet supplies the payment; the Checkout MCP does not hold their private key or sign for them.
 
 Track both the deposit and the invoice result using Checkout's status instructions. Coinbase payment links and payment sessions are supported URL families. Availability differs between web, CLI and MCP; in particular, do not treat web-only Beta methods as MCP capabilities. See [Bulk Purchases and Agents](../products/checkout/bulk-and-agents.md) for bulk workflows and [x402 Payer](../products/checkout/x402-payer.md) for that separate payment protocol.
 

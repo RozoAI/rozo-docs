@@ -47,9 +47,13 @@ Celo payments are credited about 25 to 30 minutes after the payment is sent.
 
 A native coin is offered only when the total you pay, including the 1% service fee, is $3,500 or less (native ETH on Ethereum needs at least $1). The order is exact-out: send exactly the coin amount shown, before its price lock ends (about an hour).
 
-## Supported merchants
+## Supported services
 
-The merchant directory lives at [checkout.rozo.ai/services](https://checkout.rozo.ai/services); the directory there is the source of truth. A merchant listed there uses a compatible Coinbase link format. Payments have been completed so far for **OpenRouter, Venice.ai, Porkbun and Alchemy**. Any other `payments.coinbase.com` link is quoted the same way.
+ROZO Checkout is not only for OpenRouter. The service directory at [checkout.rozo.ai/services](https://checkout.rozo.ai/services) is the single source of truth for which services you can pay, for example OpenRouter, Venice AI, Porkbun and Unstoppable Domains. The same list is published for machines at [checkout.rozo.ai/services.json](https://checkout.rozo.ai/services.json), and [checkout.rozo.ai/pay-with](https://checkout.rozo.ai/pay-with) shows which coins can pay which service.
+
+Each entry says which kind of payment link the service issues. Coinbase links (`payments.coinbase.com`) work everywhere: web, CLI, skill and MCP. Other link types listed in the directory are paid on the web, from the directory page. Any `payments.coinbase.com` link is quoted the same way, even if its service is not listed yet.
+
+The MCP server reads `services.json` live (with a bundled snapshot as a fallback), so a service added to the directory shows up in `list_crypto_merchants`, `find_crypto_merchant` and `payment_options` without a new release.
 
 ## Four ways to use it
 
@@ -74,7 +78,87 @@ Remote MCP over streamable HTTP:
 https://mcp.rozo.ai/mcp?src=docs
 ```
 
-It exposes four tools: `supported_coins`, `quote_invoice`, `create_deposit_order` and `payment_status`. The server holds no private keys, signs nothing and never custodies funds; the user pays from their own wallet. An order that is never funded expires and costs nothing.
+The server holds no private keys, signs nothing and never custodies funds; the user pays from their own wallet. An order that is never funded expires and costs nothing. It exposes 13 tools:
+
+| Group | Tools |
+| --- | --- |
+| Pay an invoice | `supported_coins`, `quote_invoice`, `create_deposit_order`, `payment_status` |
+| Find a service and a way to pay it (read-only) | `payment_options`, `list_crypto_merchants`, `find_crypto_merchant` |
+| Fund a Stellar wallet | `funding_capabilities`, `stellar_wallet_quote`, `stellar_wallet_create_order`, `stellar_wallet_order_status`, `stellar_wallet_get_signing_request`, `stellar_wallet_submit_signed`; see [Open a Stellar Wallet](../../integration/api-doc/funding/stellar-wallet-onboarding.md) |
+
+The invoice flow is `quote_invoice`, then `create_deposit_order`, then the user sends from their own wallet, then `payment_status`.
+
+#### `payment_options`
+
+Answers "can I pay this service with the coin I hold?" and lists the ROZO Checkout routes, with routes for the payer's coin first. Routes are listed by match, not ranked by cost. Inputs: `service` (default `openrouter`, or any slug, name or domain from the directory), and optional `coin`, `chain` and `amount_usd`. Direct payment methods are listed only where the service's own public page documents them.
+
+```json
+// payment_options { "service": "openrouter", "coin": "SOL", "amount_usd": 20 }
+{
+  "service": { "slug": "openrouter", "name": "OpenRouter", "rails": ["coinbase"] },
+  "yourCoin": { "coin": "SOL", "chain": null },
+  "canPayWithYourCoin": true,
+  "yourRoutes": ["ROZO Checkout, SOL on Solana"],
+  "howToPay": "OpenRouter issues a Coinbase payment link (payments.coinbase.com). Pass it to quote_invoice, then create_deposit_order with the chosen coin.",
+  "options": [
+    {
+      "provider": "ROZO",
+      "method": "ROZO Checkout, SOL on Solana",
+      "payerNeeds": "No Coinbase account. A wallet holding SOL on Solana.",
+      "availability": "Offered for an invoice when quote_invoice lists it for that invoice.",
+      "estimatedTotalUsd": 21.21,
+      "matchesYourCoin": true
+    }
+  ]
+}
+```
+
+The estimate is a guide; the exact amount comes from `quote_invoice` and `create_deposit_order`.
+
+#### `list_crypto_merchants`
+
+Lists the services in the directory and how each is paid. Optional input: `category` (`Model provider` or `other`).
+
+```json
+// list_crypto_merchants {}
+{
+  "source": "live",
+  "directoryUrl": "https://checkout.rozo.ai/services",
+  "count": 13,
+  "merchants": [
+    {
+      "slug": "openrouter",
+      "name": "OpenRouter",
+      "rails": ["coinbase"],
+      "payableWithThisServer": true,
+      "howToPay": "OpenRouter issues a Coinbase payment link (payments.coinbase.com). Pass it to quote_invoice, then create_deposit_order with any coin from supported_coins."
+    }
+  ]
+}
+```
+
+`count` follows the live directory. `payableWithThisServer: false` means the service issues a link type the MCP server does not take; `howToPay` then points to the directory page.
+
+#### `find_crypto_merchant`
+
+Looks up one service by name, slug or domain. Input: `query`.
+
+```json
+// find_crypto_merchant { "query": "porkbun.com" }
+{
+  "source": "live",
+  "found": true,
+  "merchant": {
+    "slug": "porkbun",
+    "name": "Porkbun",
+    "site": "https://porkbun.com",
+    "rails": ["coinbase"],
+    "payableWithThisServer": true
+  }
+}
+```
+
+A service that is not found may still be payable: any `payments.coinbase.com` link can go to `quote_invoice`.
 
 Claude Code:
 
