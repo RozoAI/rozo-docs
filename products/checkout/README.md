@@ -51,7 +51,7 @@ A native coin is offered only when the total you pay, including the 1% service f
 
 ROZO Checkout is not only for OpenRouter. The service directory at [checkout.rozo.ai/services](https://checkout.rozo.ai/services) is the single source of truth for which services you can pay, for example OpenRouter, Venice AI, Porkbun and Unstoppable Domains. The same list is published for machines at [checkout.rozo.ai/services.json](https://checkout.rozo.ai/services.json), and [checkout.rozo.ai/pay-with](https://checkout.rozo.ai/pay-with) shows which coins can pay which service.
 
-Each entry says which kind of payment link the service issues. Coinbase links (`payments.coinbase.com`) work everywhere: web, CLI, skill and MCP. Other link types listed in the directory are paid on the web, from the directory page. Any `payments.coinbase.com` link is quoted the same way, even if its service is not listed yet.
+The directory splits services into two groups: services you can pay through the MCP or CLI, and services paid on the web checkout from the directory page. Services in the first group issue a payment link starting with `payments.coinbase.com`; any such link is quoted the same way, even if its service is not listed yet. Services in the second group issue a link such as `crypto.stripe.com`; open the service from the directory page to pay it.
 
 The MCP server reads `services.json` live (with a bundled snapshot as a fallback), so a service added to the directory shows up in `list_crypto_merchants`, `find_crypto_merchant` and `payment_options` without a new release.
 
@@ -92,73 +92,39 @@ The invoice flow is `quote_invoice`, then `create_deposit_order`, then the user 
 
 Answers "can I pay this service with the coin I hold?" and lists the ROZO Checkout routes, with routes for the payer's coin first. Routes are listed by match, not ranked by cost. Inputs: `service` (default `openrouter`, or any slug, name or domain from the directory), and optional `coin`, `chain` and `amount_usd`. Direct payment methods are listed only where the service's own public page documents them.
 
+Example request:
+
 ```json
-// payment_options { "service": "openrouter", "coin": "SOL", "amount_usd": 20 }
-{
-  "service": { "slug": "openrouter", "name": "OpenRouter", "rails": ["coinbase"] },
-  "yourCoin": { "coin": "SOL", "chain": null },
-  "canPayWithYourCoin": true,
-  "yourRoutes": ["ROZO Checkout, SOL on Solana"],
-  "howToPay": "OpenRouter issues a Coinbase payment link (payments.coinbase.com). Pass it to quote_invoice, then create_deposit_order with the chosen coin.",
-  "options": [
-    {
-      "provider": "ROZO",
-      "method": "ROZO Checkout, SOL on Solana",
-      "payerNeeds": "No Coinbase account. A wallet holding SOL on Solana.",
-      "availability": "Offered for an invoice when quote_invoice lists it for that invoice.",
-      "estimatedTotalUsd": 21.21,
-      "matchesYourCoin": true
-    }
-  ]
-}
+{ "service": "openrouter", "coin": "SOL", "amount_usd": 20 }
 ```
 
-The estimate is a guide; the exact amount comes from `quote_invoice` and `create_deposit_order`.
+The answer says the payer can pay OpenRouter with SOL on Solana through ROZO Checkout, with no extra account needed, and gives an estimated total. It also explains how to pay: pass the service's payment link to `quote_invoice`, then `create_deposit_order` with the chosen coin. The estimate is a guide; the exact amount comes from `quote_invoice` and `create_deposit_order`.
 
 #### `list_crypto_merchants`
 
 Lists the services in the directory and how each is paid. Optional input: `category` (`Model provider` or `other`).
 
+Example request:
+
 ```json
-// list_crypto_merchants {}
-{
-  "source": "live",
-  "directoryUrl": "https://checkout.rozo.ai/services",
-  "count": 13,
-  "merchants": [
-    {
-      "slug": "openrouter",
-      "name": "OpenRouter",
-      "rails": ["coinbase"],
-      "payableWithThisServer": true,
-      "howToPay": "OpenRouter issues a Coinbase payment link (payments.coinbase.com). Pass it to quote_invoice, then create_deposit_order with any coin from supported_coins."
-    }
-  ]
-}
+{}
 ```
 
-`count` follows the live directory. `payableWithThisServer: false` means the service issues a link type the MCP server does not take; `howToPay` then points to the directory page.
+The answer lists every service in the live directory, with a link to the directory page. For each service it says whether you can pay it through the MCP or on the web checkout, and how to start. The number of services follows the live directory.
 
 #### `find_crypto_merchant`
 
 Looks up one service by name, slug or domain. Input: `query`.
 
+Example request:
+
 ```json
-// find_crypto_merchant { "query": "porkbun.com" }
-{
-  "source": "live",
-  "found": true,
-  "merchant": {
-    "slug": "porkbun",
-    "name": "Porkbun",
-    "site": "https://porkbun.com",
-    "rails": ["coinbase"],
-    "payableWithThisServer": true
-  }
-}
+{ "query": "porkbun.com" }
 ```
 
-A service that is not found may still be payable: any `payments.coinbase.com` link can go to `quote_invoice`.
+The answer finds Porkbun in the directory, gives its site, and says it can be paid through the MCP.
+
+A service that is not found may still be payable: if it issues a payment link of the kind described in [Supported services](#supported-services), pass that link to `quote_invoice`.
 
 Claude Code:
 
