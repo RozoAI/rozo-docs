@@ -1,6 +1,10 @@
 # Get Fees
 
-Use the `dryrun` parameter to preview the fee calculation without creating an actual payment.
+For an API payment, the route and your app’s pricing tier determine the fee. The live public rate card lists 0.1% on Rozo and 0.3% on NEAR, each with a $0.01 base minimum. Chain minimums and dedicated routes can change the amount. Request a quote for the exact source amount, fee and net settlement before creating an order.
+
+For [hosted Checkout](../../../products/checkout/README.md), the invoice quote shows the service fee in the amount due. Your wallet or exchange may charge a separate network or withdrawal fee. Native-coin quotes include conversion in the amount shown.
+
+[Accepted currencies](../supported-tokens-and-chains.md) · [Token contract addresses](../../../start/token-contract-addresses.md)
 
 **API Host**: `https://intentapiv4.rozo.ai/functions/v1`
 
@@ -47,6 +51,10 @@ Trimmed example for 100 USDC on Base to USDC on Stellar on the public default ti
 The Rozo fee is `source.fee`, in source token units.
 
 > **Note**: The `dryrun=true` parameter returns fee details without creating a payment record.
+
+## Stellar USDT0 Beta
+
+The rate and minimum can depend on the direction of the trade. Use a dry run for the exact source amount, fee and net payout. The quote also checks the route’s order limit and available liquidity. See [eligible Stellar USDT0 pairs](../supported-assets-api.md#stellar-usdt0-route-pairs).
 
 ## Which rail charged the fee
 

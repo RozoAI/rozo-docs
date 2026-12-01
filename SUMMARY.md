@@ -9,6 +9,7 @@
   * [TRON USDT pay-in, settle in Stellar USDC (Beta)](integration/api-doc/supported-tokens-and-chains/usdt-tron-to-usdc-stellar.md)
   * [TRON USDT pay-in, settle in Base USDC (Beta)](integration/api-doc/supported-tokens-and-chains/usdt-tron-to-usdc-base.md)
   * [USDT on BNB Chain to USDC on Stellar](integration/api-doc/supported-tokens-and-chains/usdt-bsc-to-usdc-stellar.md)
+* [Token contract addresses](start/token-contract-addresses.md)
 * [Vision and Missions](start/vision-and-missions.md)
 
 ## TASK GUIDES
@@ -32,6 +33,7 @@
     * [API Quick Start](integration/api-doc/api-quick-start.md)
     * [Wallet Top-up](integration/api-doc/api-for-advanced-used/wallet-topup.md)
     * [Wallet Deposit API](integration/api-doc/deposit-api.md)
+    * [Supported assets API reference](integration/api-doc/supported-assets-api.md)
     * [Get Fees](integration/api-doc/api-for-advanced-used/get-fees.md)
     * [Partner Fee](integration/api-doc/api-for-advanced-used/partner-fee.md)
     * [Look Up by Tx Hash](integration/api-doc/api-for-advanced-used/lookup-by-tx-hash.md)
