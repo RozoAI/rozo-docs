@@ -1,8 +1,20 @@
 # Supported Tokens and Chains
 
+For the full public list by currency, including hosted Checkout, see [Accepted cryptocurrencies](../../start/accepted-currencies.md). This API reference explains how to check app eligibility and settlement routes.
+
+## Pay In Tokens and Chains
+
+[See payment currencies and networks](../../start/accepted-currencies.md#pay-in-tokens-and-chains).
+
+## Pay Out Tokens and Chains
+
+[See settlement currencies and networks](../../start/accepted-currencies.md#pay-out-tokens-and-chains).
+
+## API reference
+
 ### Live supported matrix
 
-The tables on this page are a snapshot. The always-current, machine-readable list is served by the API itself. Use it to populate chain/token pickers instead of hardcoding:
+For an asset-by-asset overview, see [accepted currencies](../../start/accepted-currencies.md). The always-current, machine-readable list is served by the API itself. Use it to populate chain/token pickers instead of hardcoding:
 
 ```bash
 curl 'https://intentapiv4.rozo.ai/functions/v1/payment-api/payments/supported'
@@ -62,10 +74,10 @@ Some routes cannot be created with a single `POST /payments` call. When such a r
 ### Native coins (beta, invite only)
 
 {% hint style="info" %}
-**Beta feature.** Stablecoins (USDC, USDT, EURC) are enabled for every merchant. Native coins are available only to merchants invited by Rozo. Other merchants can request an invitation in partners.rozo.ai.
+**Beta feature.** The native-coin merchant program below requires an invitation. Other merchants can request an invitation in partners.rozo.ai.
 {% endhint %}
 
-Invited merchants can accept these native coins. The buyer pays in the native coin and the merchant still settles in USDC.
+The following limits apply to ETH, BNB, SOL and POL in the merchant program. The buyer pays in the native coin and the merchant still settles in USDC.
 
 | Coin | Chain | Chain ID | Minimum pay-in | Status |
 | --- | --- | --- | --- | --- |
@@ -151,45 +163,14 @@ If you're routing via Circle's CCTP V2, you can pass the CCTP domain using the *
 - `cctp:25` is **not** aliased: domain `25` belongs to Codex, which is not currently supported.
 - `cctp:2` (Optimism) is not aliased: Optimism is not offered.
 
-### Pay In Tokens and Chains
-
-**USDC Support**
-
-<table><thead><tr><th width="118.76953125">Chain ID</th><th width="119.1953125">Chain Name</th><th width="407.73828125">USDC Token Address</th><th>Decimals</th></tr></thead><tbody><tr><td><code>1</code></td><td>Ethereum</td><td><code>0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48</code></td><td>6</td></tr><tr><td><code>42161</code></td><td>Arbitrum</td><td><code>0xaf88d065e77c8cc2239327c5edb3a432268e5831</code></td><td>6</td></tr><tr><td><code>8453</code></td><td>Base</td><td><code>0x833589fcd6edb6e08f4c7c32d4f71b54bda02913</code></td><td>6</td></tr><tr><td><code>56</code></td><td>BSC</td><td><code>0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d</code></td><td>18</td></tr><tr><td><code>137</code></td><td>Polygon</td><td><code>0x3c499c542cef5e3811e1192ce70d8cc03d5c3359</code></td><td>6</td></tr><tr><td><code>999</code></td><td>HyperEVM</td><td><code>0xb88339cb7199b77e23db6e890353e22632ba630f</code></td><td>6</td></tr><tr><td><code>900</code> or <code>solana</code></td><td>Solana</td><td><code>EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v</code></td><td>6</td></tr><tr><td><code>1500</code> or <code>stellar</code></td><td>Stellar</td><td><code>USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN</code></td><td>7</td></tr></tbody></table>
-
-**USDT Support**
-
-<table><thead><tr><th width="103.88671875">Chain ID</th><th width="149.35546875">Chain Name</th><th width="408.99609375">USDT Token Address</th><th>Decimals</th></tr></thead><tbody><tr><td><code>1</code></td><td>Ethereum</td><td><code>0xdac17f958d2ee523a2206206994597c13d831ec7</code></td><td>6</td></tr><tr><td><code>42161</code></td><td>Arbitrum</td><td><code>0xfd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9</code></td><td>6</td></tr><tr><td><code>56</code></td><td>BSC</td><td><code>0x55d398326f99059ff775485246999027b3197955</code></td><td>18</td></tr><tr><td><code>137</code></td><td>Polygon</td><td><code>0xc2132d05d31c914a87c6611c10748aeb04b58e8f</code></td><td>6</td></tr><tr><td><code>900</code> or <code>solana</code></td><td>Solana</td><td><code>Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB</code></td><td>6</td></tr></tbody></table>
-
-USDT on Stellar (asset code `USDT0`) is also accepted as a pay in, in beta. See [USDT on Stellar (beta)](#usdt-on-stellar-beta).
-
-* USDT on BNB Chain to USDC on Stellar: see [USDT on BNB Chain to USDC on Stellar](supported-tokens-and-chains/usdt-bsc-to-usdc-stellar.md).
-* USDT on TRON, settled in USDC on Stellar (Beta, any app with an API key, no invite list): see [TRON USDT pay-in, settle in Stellar USDC](supported-tokens-and-chains/usdt-tron-to-usdc-stellar.md). This route is listed under `paymentOptions`, not in `data` (see [Payment options](#payment-options)).
-* USDT on TRON, settled in USDC on Base (Beta, any app with an API key, no invite list): see [TRON USDT pay-in, settle in Base USDC](supported-tokens-and-chains/usdt-tron-to-usdc-base.md). This route is also listed under `paymentOptions`.
-
-### Pay Out Tokens and Chains
-
-**USDC Support**
-
-<table><thead><tr><th width="118.76953125">Chain ID</th><th width="119.1953125">Chain Name</th><th width="407.73828125">USDC Token Address</th><th>Decimals</th></tr></thead><tbody><tr><td><code>1</code></td><td>Ethereum</td><td><code>0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48</code></td><td>6</td></tr><tr><td><code>42161</code></td><td>Arbitrum</td><td><code>0xaf88d065e77c8cc2239327c5edb3a432268e5831</code></td><td>6</td></tr><tr><td><code>8453</code></td><td>Base</td><td><code>0x833589fcd6edb6e08f4c7c32d4f71b54bda02913</code></td><td>6</td></tr><tr><td><code>56</code></td><td>BSC</td><td><code>0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d</code></td><td>18</td></tr><tr><td><code>137</code></td><td>Polygon</td><td><code>0x3c499c542cef5e3811e1192ce70d8cc03d5c3359</code></td><td>6</td></tr><tr><td><code>999</code></td><td>HyperEVM</td><td><code>0xb88339cb7199b77e23db6e890353e22632ba630f</code></td><td>6</td></tr><tr><td><code>900</code> or <code>solana</code></td><td>Solana</td><td><code>EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v</code></td><td>6</td></tr><tr><td><code>1500</code> or <code>stellar</code></td><td>Stellar</td><td><code>USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN</code></td><td>7</td></tr></tbody></table>
-
-USDT payouts to the chains above are in private beta and are not offered through the public API yet. They are available only inside Rozo's own apps. Orders with a USDT destination from other accounts are rejected at creation. To request access for your integration, see [Contact us](../../contact/contact-us/README.md).
-
-USDT on Stellar (`USDT0`) is the exception: any integration can receive it, in beta. See [USDT on Stellar (beta)](#usdt-on-stellar-beta) below.
 
 ### USDT on Stellar (beta)
 
-**Beta feature.** USDT routes are live in beta. Supported pairs, fees and limits may change while the beta runs, and USDT payouts to other chains are private beta (see above).
+The public Beta limit is 10,000 USD per order. For fees and error responses see [Get Fees](api-for-advanced-used/get-fees.md#stellar-usdt0-beta).
 
-Rozo bridges Tether's USDT on Stellar to and from USDC and USDT on other chains, so a Stellar wallet can receive USDT that was paid in USDC on Base, or turn its USDT into USDC on Base, Solana or Stellar.
+Use API token symbol `USDT0` and chain ID `1500` for this asset on either side of the order. The receiver needs a trustline to the [listed issuer](../../start/token-contract-addresses.md#usdt0).
 
-| Chain ID | Chain Name | USDT Asset | Decimals |
-| --- | --- | --- | --- |
-| `1500` or `stellar` | Stellar | `USDT0:GATISXX6BZ6NC7IKQBY37CJD4SOZL3CYZJWXEDG6JVIY4WBS6KXJHN6Q` | 7 |
-
-On Stellar this asset uses the asset code `USDT0`, so the API token symbol is `"tokenSymbol": "USDT0"` with chain `1500`, on either side of the order. On every other chain use `USDT`. A Stellar receiver must hold a trustline to the asset above.
-
-**Pay in, receive USDT on Stellar**
+**Pay in, receive USDT0 on Stellar**
 
 | Pay in chain | Chain ID | Pay in tokens |
 | --- | --- | --- |
@@ -201,7 +182,7 @@ On Stellar this asset uses the asset code `USDT0`, so the API token symbol is `"
 | Polygon | `137` | USDC, USDT |
 | Arbitrum | `42161` | USDC, USDT |
 
-**Pay in USDT on Stellar, receive**
+**Pay in USDT0 on Stellar, receive**
 
 | Payout chain | Chain ID | Payout token |
 | --- | --- | --- |
@@ -209,18 +190,8 @@ On Stellar this asset uses the asset code `USDT0`, so the API token symbol is `"
 | Base | `8453` | USDC |
 | Solana | `900` | USDC |
 
-USDT on Stellar to USDT on another chain is part of the USDT payout beta above. Any other pair with Stellar USDT on one side, for example Stellar USDT to USDC on Ethereum or BSC, is rejected with `unsupportedRoute`.
-
-**Fees and limits**
-
-* Fee: **0.2%** of the pay in amount, with a **minimum of 0.10 USD** per order. The fee is charged on the source side, so paying 100 USDC returns 99.80 USDT, and paying 10 USDC returns 9.90 USDT. Check the exact amount with a dryrun quote before you create the order.
-* Limit: up to **10,000 USD per order** during the beta. Larger orders are rejected with `amountTooHigh`. Split larger amounts into several orders.
-* Availability depends on Rozo's liquidity for the payout leg. If a route is temporarily short, the order is rejected at creation with `INSUFFICIENT_LIQUIDITY` and no funds are taken.
-* Fees and limits may change during the beta. A quote keeps the fee it was issued with.
+USDT on Stellar to USDT on another chain is part of the [private USDT payout beta](../../start/accepted-currencies.md#pay-out-tokens-and-chains). Any other pair with Stellar USDT on one side, for example Stellar USDT to USDC on Ethereum or BSC, is rejected with `unsupportedRoute`.
 
 ### EURC PayIn  & PayOut
 
-(Base and Stellar network)
-
-<table><thead><tr><th width="109.328125">Chain ID</th><th width="119.1953125">Chain Name</th><th width="455.8515625">EURC Token Address</th><th>Decimals</th></tr></thead><tbody><tr><td><code>8453</code></td><td>Base</td><td>0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb42</td><td>6</td></tr><tr><td><code>1500</code> or <code>stellar</code></td><td>Stellar</td><td>EURC:GDHU6WRG4IEQXM5NZ4BMPKOXHW76MZM4Y2IEMFDVXBSDP6SJY4ITNPP2</td><td>7</td></tr></tbody></table>
-
+EURC is available on Base and Stellar. See [EURC asset identifiers](../../start/token-contract-addresses.md#eurc).

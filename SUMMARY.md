@@ -5,10 +5,12 @@
 * [Build with Rozo](README.md)
 * [Choose Your Integration](start/choose-your-integration.md)
 * [Capability Catalog](start/capabilities.md)
+* [Accepted cryptocurrencies](start/accepted-currencies.md)
 * [Supported Tokens and Chains](integration/api-doc/supported-tokens-and-chains.md)
   * [TRON USDT pay-in, settle in Stellar USDC (Beta)](integration/api-doc/supported-tokens-and-chains/usdt-tron-to-usdc-stellar.md)
   * [TRON USDT pay-in, settle in Base USDC (Beta)](integration/api-doc/supported-tokens-and-chains/usdt-tron-to-usdc-base.md)
   * [USDT on BNB Chain to USDC on Stellar](integration/api-doc/supported-tokens-and-chains/usdt-bsc-to-usdc-stellar.md)
+* [Token contract addresses](start/token-contract-addresses.md)
 * [Vision and Missions](start/vision-and-missions.md)
 
 ## TASK GUIDES
