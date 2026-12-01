@@ -6,22 +6,24 @@ description: Find each cryptocurrency Rozo accepts, the networks you can pay on,
 
 Rozo accepts USDC, USDT and other cryptocurrencies on the networks below. Merchants receive the asset configured for their route, often USDC. The available payment currencies depend on the merchant, the invoice and the product you use.
 
+On [Rozo Checkout](https://checkout.rozo.ai/), choose a network first, then a coin offered for your invoice. The table also lists API-only options for integrations.
+
 ## Pay In Tokens and Chains
 
 | Currency | Where you can pay | Availability |
 | --- | --- | --- |
-| USDC | Ethereum, Arbitrum, Base, BNB Chain, Polygon, Solana, Stellar, HyperEVM, Arc, Celo | Arc and Celo are available through dedicated Checkout pages (Celo Beta). HyperEVM is an API route. |
-| USDT | Ethereum, Arbitrum, BNB Chain, Polygon, Solana, Celo, TRON, TON | Celo and TRON are Beta. Checkout has dedicated Celo, TRON and TON pages. The API offers TRON USDT through a separate payment option settling in USDC on Base or Stellar. |
-| USDT0 | Stellar | Beta. Use the Stellar asset code USDT0. Available through the API on specific routes. |
-| EURC | Base, Stellar | API payments and settlement on supported routes. |
-| ETH | Ethereum, Base, Arbitrum | Merchant API Beta by invitation. Checkout when offered on the invoice. |
-| BNB | BNB Chain | Merchant API Beta by invitation. Checkout when offered on the invoice. |
-| SOL | Solana | Merchant API Beta by invitation. Checkout when offered on the invoice. |
-| POL | Polygon | Merchant API Beta by invitation. Checkout when offered on the invoice. |
-| BTC | Bitcoin Lightning, Bitcoin mainnet | Checkout issues a Lightning invoice or, for eligible on-chain invoices (Beta), a one-time Bitcoin address. Choose the matching network. |
-| ZEC | Zcash | Hosted Checkout uses a one-time transparent address on its dedicated ZEC page. |
-| TRX | TRON | Dedicated TRON Checkout route (Beta). |
-| Gram (TON, Toncoin) | TON | Dedicated web Checkout route (Beta), when the page offers Gram. |
+| <img src="../.gitbook/assets/currencies/usdc.png" alt="" data-size="line"> USDC | Ethereum, Arbitrum, Base, BNB Chain, Polygon, Solana, Stellar, HyperEVM, Arc, Celo | Arc and Celo are available through dedicated Checkout pages (Celo Beta). HyperEVM is an API route. |
+| <img src="../.gitbook/assets/currencies/usdt.png" alt="" data-size="line"> USDT | Ethereum, Arbitrum, BNB Chain, Polygon, Solana, Celo, TRON, TON | Celo and TRON are Beta. Checkout has dedicated Celo, TRON and TON pages. The API offers TRON USDT through a separate payment option settling in USDC on Base or Stellar. |
+| <img src="../.gitbook/assets/currencies/usdt0.svg" alt="" data-size="line"> USDT0 | Stellar | Beta. Use the Stellar asset code USDT0. API only, on specific routes. |
+| <img src="../.gitbook/assets/currencies/eurc.png" alt="" data-size="line"> EURC | Base, Stellar | API only, for payments and settlement on supported routes. |
+| <img src="../.gitbook/assets/currencies/ethereum.png" alt="" data-size="line"> ETH | Ethereum, Base, Arbitrum | Merchant API Beta by invitation. Checkout when offered on the invoice. |
+| <img src="../.gitbook/assets/currencies/bnb.png" alt="" data-size="line"> BNB | BNB Chain | Merchant API Beta by invitation. Checkout when offered on the invoice. |
+| <img src="../.gitbook/assets/currencies/solana.png" alt="" data-size="line"> SOL | Solana | Merchant API Beta by invitation. Checkout when offered on the invoice. |
+| <img src="../.gitbook/assets/currencies/polygon.png" alt="" data-size="line"> POL | Polygon | Merchant API Beta by invitation. Checkout when offered on the invoice. |
+| <img src="../.gitbook/assets/currencies/btc.png" alt="" data-size="line"> BTC | Bitcoin Lightning, Bitcoin mainnet | Checkout issues a Lightning invoice or, for eligible on-chain invoices (Beta), a one-time Bitcoin address. Choose the matching network. |
+| <img src="../.gitbook/assets/currencies/zcash.png" alt="" data-size="line"> ZEC | Zcash | The [Zcash checkout](https://checkout.rozo.ai/zec) offers transparent ZEC. The Checkout home page also lists shielded ZEC (Beta); use it only when your order offers that option. |
+| <img src="../.gitbook/assets/currencies/tron.png" alt="" data-size="line"> TRX | TRON | Dedicated TRON Checkout route (Beta). |
+| <img src="../.gitbook/assets/currencies/ton.svg" alt="" data-size="line"> Gram (TON, Toncoin) | TON | Dedicated web Checkout route (Beta), when the page offers Gram. |
 
 [Hosted Checkout availability by web, CLI and MCP](../products/checkout/README.md#supported-coins-and-chains) · [Token contract addresses and issuers](token-contract-addresses.md) · [Payment fees](../integration/api-doc/api-for-advanced-used/get-fees.md)
 
@@ -29,9 +31,9 @@ Rozo accepts USDC, USDT and other cryptocurrencies on the networks below. Mercha
 
 | Settlement currency | Destination networks | Conditions |
 | --- | --- | --- |
-| USDC | Ethereum, Arbitrum, Base, BNB Chain, Polygon, Solana, Stellar, HyperEVM | Available destinations depend on the source asset and route. |
-| EURC | Base, Stellar | For supported EURC routes. |
-| USDT0 | Stellar | Beta. The receiver needs a trustline to the listed issuer. |
+| <img src="../.gitbook/assets/currencies/usdc.png" alt="" data-size="line"> USDC | Ethereum, Arbitrum, Base, BNB Chain, Polygon, Solana, Stellar, HyperEVM | Available destinations depend on the source asset and route. |
+| <img src="../.gitbook/assets/currencies/eurc.png" alt="" data-size="line"> EURC | Base, Stellar | For supported EURC routes. |
+| <img src="../.gitbook/assets/currencies/usdt0.svg" alt="" data-size="line"> USDT0 | Stellar | Beta. The receiver needs a trustline to the listed issuer. |
 
 Use the quote for the exact pair. A currency appearing in both tables does not establish a route between every source and destination. Other USDT payouts are private beta.
 
