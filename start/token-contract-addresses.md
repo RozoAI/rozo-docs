@@ -2,7 +2,7 @@
 
 Use these identifiers to verify the asset and network in your wallet. For payment, send funds only to the deposit address or invoice issued for your order. A token contract, mint, jetton master or Stellar issuer identifies the asset.
 
-[Accepted currencies and networks](../integration/api-doc/supported-tokens-and-chains.md) · [Payment fees](../integration/api-doc/api-for-advanced-used/get-fees.md)
+[Accepted currencies and networks](accepted-currencies.md) · [Payment fees](../integration/api-doc/api-for-advanced-used/get-fees.md)
 
 ## USDC
 

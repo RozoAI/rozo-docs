@@ -4,7 +4,7 @@ For an API payment, the route and your app’s pricing tier determine the fee. T
 
 For [hosted Checkout](../../../products/checkout/README.md), the invoice quote shows the service fee in the amount due. Your wallet or exchange may charge a separate network or withdrawal fee. Native-coin quotes include conversion in the amount shown.
 
-[Accepted currencies](../supported-tokens-and-chains.md) · [Token contract addresses](../../../start/token-contract-addresses.md)
+[Accepted currencies](../../../start/accepted-currencies.md) · [Token contract addresses](../../../start/token-contract-addresses.md)
 
 **API Host**: `https://intentapiv4.rozo.ai/functions/v1`
 
@@ -54,7 +54,7 @@ The Rozo fee is `source.fee`, in source token units.
 
 ## Stellar USDT0 Beta
 
-The rate and minimum can depend on the direction of the trade. Use a dry run for the exact source amount, fee and net payout. The quote also checks the route’s order limit and available liquidity. See [eligible Stellar USDT0 pairs](../supported-assets-api.md#stellar-usdt0-route-pairs).
+The default schedule is 0.2% with a $0.10 minimum for the fixed Ethereum and Solana USDT routes. The configured minimum can differ by direction. The public Beta limit is 10,000 USD per order. Orders above the limit return `amountTooHigh`. If the payout leg lacks liquidity, order creation returns `INSUFFICIENT_LIQUIDITY`. Use a dry run for the exact source amount, fee and net payout. The quote also checks the route’s order limit and available liquidity. See [eligible Stellar USDT0 pairs](../supported-tokens-and-chains.md#usdt-on-stellar-beta).
 
 ## Which rail charged the fee
 
