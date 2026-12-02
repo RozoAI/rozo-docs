@@ -2,6 +2,22 @@
 
 For the full public list by currency, including hosted Checkout, see [Accepted cryptocurrencies](../../start/accepted-currencies.md). This API reference explains how to check app eligibility and settlement routes.
 
+## API scope at a glance
+
+What the Intent Pay API (Bridge & Wallet API and Merchant API) accepts and settles. Labels are defined in [Overview](../../start/overview.md#status-labels). Beta, invite-only and dedicated routes may differ from GA routes in fees, limits, settlement timing or availability, and can change.
+
+| Pay-in asset | Pay-in chains | Settlement asset and chains | Status |
+| --- | --- | --- | --- |
+| USDC | Ethereum, Arbitrum, Base, BNB Chain, Polygon, Solana, Stellar, HyperEVM | USDC on Ethereum, Arbitrum, Base, BNB Chain, Polygon, Solana, Stellar, HyperEVM | GA |
+| USDT | Ethereum, Arbitrum, BNB Chain, Polygon, Solana | USDC on the chains above | GA (pay-in only) |
+| USDC or USDT | The chains listed in [USDT on Stellar](#usdt-on-stellar-beta) | USDT0 on Stellar | Beta, up to 10,000 USD per order |
+| USDT0 | Stellar | USDC on Stellar, Base or Solana | Beta, up to 10,000 USD per order |
+| EURC | Base, Stellar | EURC on Base or Stellar | Available on EURC routes (EURC to EURC only) |
+| ETH, BNB, SOL, POL | ETH on Ethereum, Base, Arbitrum; BNB on BNB Chain; SOL on Solana; POL on Polygon | USDC | Beta, invite-only ([Native coins](#native-coins-beta-invite-only)) |
+| USDT | TRON | USDC on Stellar or Base | Beta, dedicated route ([Payment options](#payment-options)) |
+
+Not offered through the API: USDT settlement (private beta), settlement in BTC or any native coin, and payout to bank accounts. Other assets in [Accepted cryptocurrencies](../../start/accepted-currencies.md) are paid through [Rozo Checkout](../../products/checkout/README.md). A token on two chains does not make every pair a route; confirm the pair with a [dryrun quote](api-for-advanced-used/get-fees.md).
+
 ## Pay In Tokens and Chains
 
 [See payment currencies and networks](../../start/accepted-currencies.md#pay-in-tokens-and-chains).

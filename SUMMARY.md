@@ -5,6 +5,7 @@
 * [Build with Rozo](README.md)
 * [Choose Your Integration](start/choose-your-integration.md)
 * [Capability Catalog](start/capabilities.md)
+* [Overview: settlement, fees and limits](start/overview.md)
 * [Accepted cryptocurrencies](start/accepted-currencies.md)
 * [Supported Tokens and Chains](integration/api-doc/supported-tokens-and-chains.md)
   * [TRON USDT pay-in, settle in Stellar USDC (Beta)](integration/api-doc/supported-tokens-and-chains/usdt-tron-to-usdc-stellar.md)

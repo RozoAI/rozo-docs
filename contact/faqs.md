@@ -1,6 +1,6 @@
 # Common Questions & Answers
 
-**Latest Updated**: [2026-10-10]
+**Latest Updated**: [2026-12-02]
 
 Find out all the essential details about our platform and how it can serve your needs.
 
@@ -20,27 +20,16 @@ If your transfer takes longer than the quoted time, you can contact our support 
 
 ## 3. Which blockchains does ROZO Intents support?
 
-ROZO Intents currently supports transfers between:
-
-- Stellar
-- Base
-- Ethereum
-- Solana
-- BNB Chain
-- Polygon
-- Arbitrum
-- HyperEVM
-
-plus Bitcoin over Lightning for checkout pay-ins. See [Supported Tokens and Chains](../integration/api-doc/supported-tokens-and-chains.md) for the exact token on each chain.
+USDC on Stellar, Base, Ethereum, Solana, BNB Chain, Polygon, Arbitrum and HyperEVM, both to pay and to receive. Other coins and networks (for example USDT on TRON or TON, BTC, ZEC) are accepted only by some products. The single public list is [Accepted cryptocurrencies](../start/accepted-currencies.md); each product's own scope and status labels are linked from [Overview](../start/overview.md).
 
 ## 4. What tokens can I transfer?
 
-ROZO Intents supports stablecoins and assets including:
+* USDC (GA)
+* USDT as a pay-in asset (GA); USDT0 on Stellar (Beta)
+* EURC on Base and Stellar
+* Native coins ETH, BNB, SOL and POL as pay-in assets (Beta, invite-only for merchants)
 
-- USDC
-- USDT (USDT0 on Stellar, beta)
-- EURC (Base, Stellar)
-- Native coins (ETH, BNB, SOL, POL) for invited merchants
+Public settlement assets are USDC, EURC and USDT0 (Beta); USDT payouts are a private beta. Rozo does not pay out to bank accounts or to a Bitcoin address. See [Overview](../start/overview.md#settlement-and-custody).
 
 ## 5. What if my transfer is stuck or delayed?
 
@@ -49,3 +38,7 @@ If a transfer appears delayed beyond the estimated window:
 1. Check the status page in your transaction history
 2. Verify the on-chain hash on the source and destination networks
 3. If still unresolved after 2 hours, contact hi@rozo.ai or our Discord Dev Support channel
+
+## 6. More questions
+
+AI agent payments, paying on one chain and settling on another, and how Checkout, the SDK, the API and the CLI or MCP server differ: see [Overview: common questions](../start/overview.md#common-questions). Fees and what happens when a payment goes wrong: see [Overview](../start/overview.md#fees).

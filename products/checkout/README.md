@@ -14,17 +14,20 @@ There is no account to create and no private key to share. You pay from your own
 
 ## Supported coins and chains
 
-| Type | What you can pay with |
-| --- | --- |
-| Bitcoin | BTC over Lightning |
-| Bitcoin on-chain (Beta) | BTC on the Bitcoin network, to a one-time address, invoices from $10. See [On-chain Bitcoin (Beta)](btc-onchain.md) |
-| Stablecoins | USDC or USDT on Solana, Ethereum, BNB Chain, Polygon or Arbitrum; USDC on Base or Stellar |
-| Native coins | ETH on Ethereum, Base or Arbitrum; BNB on BNB Chain; SOL on Solana; POL on Polygon |
-| Zcash | ZEC on Zcash, paid to a one-time transparent (t1) address on [checkout.rozo.ai/zec](https://checkout.rozo.ai/zec) only |
-| TRON (Beta) | USDT or TRX on TRON, on [checkout.rozo.ai/tron](https://checkout.rozo.ai/tron) |
-| TON | USDT on TON, on [checkout.rozo.ai/ton](https://checkout.rozo.ai/ton). Gram (TON, Toncoin), the network's own coin, is accepted there as a Beta only when the page shows the Gram option |
-| Arc | USDC on Arc, on [checkout.rozo.ai/arc](https://checkout.rozo.ai/arc) only |
-| Celo (Beta) | USDT or USDC on Celo, on [checkout.rozo.ai/celo](https://checkout.rozo.ai/celo) only |
+Labels are defined in [Overview](../../start/overview.md#status-labels). Beta and dedicated routes may differ from GA routes in fees, limits, settlement timing or availability, and can change. Whatever you pay with, the merchant is paid in USDC on Base.
+
+| Type | What you can pay with | Status |
+| --- | --- | --- |
+| Stablecoins | USDC or USDT on Solana, Ethereum, BNB Chain, Polygon or Arbitrum; USDC on Base or Stellar | GA |
+| Native coins | ETH on Ethereum, Base or Arbitrum; BNB on BNB Chain; SOL on Solana; POL on Polygon | GA, when the invoice's quote lists the coin |
+| Bitcoin | BTC over Lightning | Beta |
+| Bitcoin on-chain | BTC on the Bitcoin network, to a one-time address, invoices from $10. See [On-chain Bitcoin (Beta)](btc-onchain.md) | Beta |
+| Zcash | ZEC on Zcash, paid to a one-time transparent (t1) address on [checkout.rozo.ai/zec](https://checkout.rozo.ai/zec) only | Dedicated route |
+| TRON | USDT or TRX on TRON, on [checkout.rozo.ai/tron](https://checkout.rozo.ai/tron) | Beta, dedicated route |
+| TON: USDT | USDT on TON, on [checkout.rozo.ai/ton](https://checkout.rozo.ai/ton) | Dedicated route |
+| TON: Gram | Gram (TON, Toncoin), the network's own coin, on [checkout.rozo.ai/ton](https://checkout.rozo.ai/ton) only when the page shows the Gram option | Beta, dedicated route |
+| Arc | USDC on Arc, on [checkout.rozo.ai/arc](https://checkout.rozo.ai/arc) only | Dedicated route |
+| Celo | USDT or USDC on Celo, on [checkout.rozo.ai/celo](https://checkout.rozo.ai/celo) only | Beta, dedicated route |
 
 On-chain Bitcoin (Beta) and BTC over Lightning are separate rails: pick the one that matches the wallet you send from. USDT is not accepted on Base or Stellar. TRON (Beta) and TON are paid on the dedicated pages [checkout.rozo.ai/tron](https://checkout.rozo.ai/tron) and [checkout.rozo.ai/ton](https://checkout.rozo.ai/ton); the MCP server can also create USDT or TRX orders on TRON and USDT orders on TON, while Gram is web only: the exact amount shown must arrive, so add your exchange's withdrawal fee on top of it when you withdraw, and the order window is 60 minutes.
 
