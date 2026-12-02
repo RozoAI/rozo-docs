@@ -20,7 +20,7 @@ On [Rozo Checkout](https://checkout.rozo.ai/), choose a network first, then a co
 | <img src="../.gitbook/assets/currencies/bnb.png" alt="" data-size="line"> BNB | BNB Chain | Merchant API Beta by invitation. Checkout when offered on the invoice. |
 | <img src="../.gitbook/assets/currencies/solana.png" alt="" data-size="line"> SOL | Solana | Merchant API Beta by invitation. Checkout when offered on the invoice. |
 | <img src="../.gitbook/assets/currencies/polygon.png" alt="" data-size="line"> POL | Polygon | Merchant API Beta by invitation. Checkout when offered on the invoice. |
-| <img src="../.gitbook/assets/currencies/btc.png" alt="" data-size="line"> BTC | Bitcoin Lightning, Bitcoin mainnet | Checkout issues a Lightning invoice or, for eligible on-chain invoices (Beta), a one-time Bitcoin address. Choose the matching network. |
+| <img src="../.gitbook/assets/currencies/btc.png" alt="" data-size="line"> BTC | Bitcoin Lightning, Bitcoin mainnet | Checkout issues a Lightning invoice or, for eligible on-chain invoices (Beta), a one-time Bitcoin address. Choose the matching network. Both are offered on [checkout.rozo.ai/btc](https://checkout.rozo.ai/btc). |
 | <img src="../.gitbook/assets/currencies/zcash.png" alt="" data-size="line"> ZEC | Zcash | The [Zcash checkout](https://checkout.rozo.ai/zec) offers transparent ZEC. The Checkout home page also lists shielded ZEC (Beta); use it only when your order offers that option. |
 | <img src="../.gitbook/assets/currencies/tron.png" alt="" data-size="line"> TRX | TRON | Dedicated TRON Checkout route (Beta). |
 | <img src="../.gitbook/assets/currencies/ton.svg" alt="" data-size="line"> Gram (TON, Toncoin) | TON | Dedicated web Checkout route (Beta), when the page offers Gram. |
