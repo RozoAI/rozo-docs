@@ -7,7 +7,9 @@ icon: bridge
 
 # Intent Based Bridge
 
-ROZO's bridge stack moves stablecoins across chains in one click — and powers wallet deposit addresses and EURC onramp on top of the same intent rails.
+ROZO's bridge stack moves stablecoins across chains in one click, and powers wallet deposit addresses and EURC onramp on top of the same intent rails.
+
+**Scope.** The bridge uses the Intent Pay API routes: see [API scope at a glance](../../integration/api-doc/supported-tokens-and-chains.md#api-scope-at-a-glance) for each pay-in and settlement asset and its status (GA, Beta, Invite-only, Dedicated route). Beta, invite-only and dedicated routes may differ from GA routes in fees, limits, settlement timing or availability, and can change.
 
 ## Sub-products
 

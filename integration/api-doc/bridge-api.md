@@ -11,6 +11,8 @@ Use this API when **you provide the destination address on every request**: brid
 
 Every payment request includes a `destination.receiverAddress`, and ROZO routes the funds cross-chain to it.
 
+**Scope.** USDC on Ethereum, Arbitrum, Base, BNB Chain, Polygon, Solana, Stellar and HyperEVM, in and out (GA); USDT pay-in on Ethereum, Arbitrum, BNB Chain, Polygon and Solana (GA); EURC on Base and Stellar; USDT0 on Stellar (Beta); native coins (Beta, invite-only); TRON USDT to Stellar or Base USDC (Beta, dedicated route). The full matrix with settlement pairs is [API scope at a glance](supported-tokens-and-chains.md#api-scope-at-a-glance). Beta, invite-only and dedicated routes may differ from GA routes in fees, limits, settlement timing or availability, and can change.
+
 Register a Wallet app and use its Orders API key from your backend. [Make Your First API Request](first-request.md) covers setup and the example client.
 
 ## Pages
