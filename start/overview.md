@@ -31,7 +31,7 @@ Beta, invite-only and dedicated routes may differ from GA routes in fees, limits
 * **Funds in transit.** The payer sends to a deposit address (or, for Lightning, an invoice) that Rozo issues for the order or for the payer's account. Depending on the route, the payment is converted or routed through Rozo's liquidity hubs or a routing provider (NEAR Intents) before the payout is sent. From the moment the payer sends until the payout is sent, the funds are not in the payer's wallet. The separate [CCTP Bridge](../products/cctp-bridge/README.md) is self-custody.
 * **Unpaid orders.** A quote or an order that is never paid costs nothing. Fees are taken only out of a payment.
 * **Settlement assets.** Rozo settles in the crypto assets listed under [Pay Out Tokens and Chains](accepted-currencies.md#pay-out-tokens-and-chains) (USDC, EURC and USDT0 on the listed networks). It does not pay out to bank accounts or in fiat currency.
-* **Bitcoin.** BTC is a pay-in asset only (Lightning and on-chain Bitcoin, both Beta, in Checkout). Rozo does not settle to a Bitcoin address.
+* **Bitcoin.** BTC is a pay-in asset only (BTC over Lightning, GA, and on-chain Bitcoin, Beta, both in Checkout at [checkout.rozo.ai/btc](https://checkout.rozo.ai/btc)). Rozo does not settle to a Bitcoin address.
 * **Hosted invoices.** For a Coinbase-hosted invoice paid through Rozo Checkout, Rozo pays the invoice to the merchant in USDC on Base after your payment arrives.
 
 ## Fees

@@ -20,8 +20,8 @@ Labels are defined in [Overview](../../start/overview.md#status-labels). Beta an
 | --- | --- | --- |
 | Stablecoins | USDC or USDT on Solana, Ethereum, BNB Chain, Polygon or Arbitrum; USDC on Base or Stellar | GA |
 | Native coins | ETH on Ethereum, Base or Arbitrum; BNB on BNB Chain; SOL on Solana; POL on Polygon | GA, when the invoice's quote lists the coin |
-| Bitcoin | BTC over Lightning | Beta |
-| Bitcoin on-chain | BTC on the Bitcoin network, to a one-time address, invoices from $10. See [On-chain Bitcoin (Beta)](btc-onchain.md) | Beta |
+| Bitcoin | BTC over Lightning, on [checkout.rozo.ai/btc](https://checkout.rozo.ai/btc) | GA |
+| Bitcoin on-chain | BTC on the Bitcoin network, to a one-time address, invoices from $10, on [checkout.rozo.ai/btc](https://checkout.rozo.ai/btc). See [On-chain Bitcoin (Beta)](btc-onchain.md) | Beta |
 | Zcash | ZEC on Zcash, paid to a one-time transparent (t1) address on [checkout.rozo.ai/zec](https://checkout.rozo.ai/zec) only | Dedicated route |
 | TRON | USDT or TRX on TRON, on [checkout.rozo.ai/tron](https://checkout.rozo.ai/tron) | Beta, dedicated route |
 | TON: USDT | USDT on TON, on [checkout.rozo.ai/ton](https://checkout.rozo.ai/ton) | Dedicated route |
