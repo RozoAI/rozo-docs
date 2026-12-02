@@ -113,7 +113,7 @@ interface TokenPreference {
 }
 ```
 
-**Note:** `preferredSymbol` automatically finds matching tokens across all chains (Base, Polygon, Ethereum, Solana, Stellar). Only `USDC`, `USDT`, and `EURC` are supported values. Invalid symbols are filtered with a console warning.
+**Note:** `preferredSymbol` automatically finds matching tokens across all supported pay-in chains (see [Supported chains and tokens](README.md#supported-chains-and-tokens)). Only `USDC`, `USDT`, and `EURC` are supported values. Invalid symbols are filtered with a console warning.
 
 **Important:** EURC can only be sent to EURC. When using `TokenSymbol.EURC`, ensure your `toToken` is also an EURC token address.
 
