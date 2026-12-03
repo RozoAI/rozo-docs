@@ -22,7 +22,7 @@ Labels are defined in [Overview](../../start/overview.md#status-labels). Beta an
 | Native coins | ETH on Ethereum, Base or Arbitrum; BNB on BNB Chain; SOL on Solana; POL on Polygon | GA, when the invoice's quote lists the coin |
 | Bitcoin | BTC over Lightning, on [checkout.rozo.ai/btc](https://checkout.rozo.ai/btc) | GA |
 | Bitcoin on-chain | BTC on the Bitcoin network, to a one-time address, invoices from $10, on [checkout.rozo.ai/btc](https://checkout.rozo.ai/btc). See [On-chain Bitcoin (Beta)](btc-onchain.md) | Beta |
-| Zcash | ZEC on Zcash, paid to a one-time transparent (t1) address on [checkout.rozo.ai/zec](https://checkout.rozo.ai/zec) only | Dedicated route |
+| Zcash (transparent) | ZEC on Zcash, paid to a one-time transparent (t1) address on [checkout.rozo.ai/zec](https://checkout.rozo.ai/zec) only | Dedicated route |
 | TRON | USDT or TRX on TRON, on [checkout.rozo.ai/tron](https://checkout.rozo.ai/tron) | Beta, dedicated route |
 | TON: USDT | USDT on TON, on [checkout.rozo.ai/ton](https://checkout.rozo.ai/ton) | Dedicated route |
 | TON: Gram | Gram (TON, Toncoin), the network's own coin, on [checkout.rozo.ai/ton](https://checkout.rozo.ai/ton) only when the page shows the Gram option | Beta, dedicated route |
@@ -39,7 +39,8 @@ Where each one works:
 | BTC on-chain (Beta) | Yes, when the invoice's quote lists it | No | No: points to [checkout.rozo.ai/btc-onchain](https://checkout.rozo.ai/btc-onchain) |
 | Stablecoins, including Arbitrum | Yes | Yes | Yes |
 | Native coins | Yes, when the invoice's quote lists the coin | Yes, when the invoice's quote lists the coin | Yes, when the invoice's quote lists the coin |
-| ZEC | [checkout.rozo.ai/zec](https://checkout.rozo.ai/zec) only | No: the CLI does not create ZEC orders and points to /zec | No: points to /zec |
+| Transparent ZEC | [checkout.rozo.ai/zec](https://checkout.rozo.ai/zec) | Use the dedicated web page | Points to /zec |
+| Shielded ZEC (Beta) | Checkout home, when offered for the invoice | With an eligible quote, `--with zec --shielded` creates deposit instructions. The user pays from an external Zcash wallet. | Use Checkout or the CLI |
 | TRON (Beta): USDT or TRX | [checkout.rozo.ai/tron](https://checkout.rozo.ai/tron) | No | Yes, when `quote_invoice` reports TRON open for the invoice |
 | TON: USDT | [checkout.rozo.ai/ton](https://checkout.rozo.ai/ton) | No | Yes, when `quote_invoice` reports TON open for the invoice |
 | Gram (TON, Toncoin), Beta | [checkout.rozo.ai/ton](https://checkout.rozo.ai/ton), only when the page shows the Gram option | No | No: points to [checkout.rozo.ai/ton](https://checkout.rozo.ai/ton) |
@@ -62,7 +63,7 @@ The MCP server reads `services.json` live (with a bundled snapshot as a fallback
 
 ### Web
 
-Open [checkout.rozo.ai](https://checkout.rozo.ai), paste the payment link, pick a coin and send the exact amount shown. To pay with ZEC, open [checkout.rozo.ai/zec](https://checkout.rozo.ai/zec) instead.
+Open [checkout.rozo.ai](https://checkout.rozo.ai), paste the payment link, pick a coin and send the exact amount shown. To pay with transparent ZEC, open [checkout.rozo.ai/zec](https://checkout.rozo.ai/zec) instead.
 
 ### CLI
 
@@ -168,7 +169,7 @@ Paying x402 APIs from an agent? Top up a ROZO balance once with the coin you hol
 * **Fee.** ROZO's service fee is included in the quote, shown before you pay. You pay the full invoice amount plus the fee, as the exact deposit amount in your order. The network fee for sending your coin goes to the blockchain, not to ROZO. Lightning and native coin payments also include a conversion spread built into the coin amount.
 * **Quote validity.** A quote (`quoteReceipt`) is valid for about 60 seconds. Creating the order takes a fresh quote.
 * **Order deadline.** Each deposit order has its own expiry, returned when the order is created (`expiresAt`). It is also bounded by the expiry of the Coinbase link itself. Send well before the earlier of the two: settlement usually completes in about 30 seconds after your payment confirms, but leave a few minutes of buffer, and the CLI shows the safe-send window (`order.expiry`) for each order. If the window has passed, create a new order instead of paying old deposit details.
-* **ZEC.** Paid on [checkout.rozo.ai/zec](https://checkout.rozo.ai/zec) to a one-time transparent (t1) deposit address; the deposit address is public on chain, so this is not a shielded or private checkout. The price is held for 30 minutes if your payment is detected in that window. The top-up starts after 1 confirmation when the amount is under $110, and after 2 from $110. A Zcash block takes about 75 seconds on average and sometimes longer, so there is no fixed arrival time. If a ZEC payment arrives late or short, do not send more; contact support with your transaction hash.
+* **Transparent ZEC.** Paid on [checkout.rozo.ai/zec](https://checkout.rozo.ai/zec) to a one-time transparent (t1) deposit address; the deposit address is public on chain, so this is not a shielded or private checkout. The price is held for 30 minutes if your payment is detected in that window. The top-up starts after 1 confirmation when the amount is under $110, and after 2 from $110. A Zcash block takes about 75 seconds on average and sometimes longer, so there is no fixed arrival time. If a ZEC payment arrives late or short, do not send more; contact support with your transaction hash.
 * **On-chain BTC (Beta).** Sent on the Bitcoin network to a one-time address. The top-up starts after 1 to 3 confirmations depending on the amount, usually 10 to 60 minutes. The BTC amount includes the 1% service fee and a 1% exchange rate margin. If an on-chain payment arrives late or short, do not send more; contact support with your transaction ID. See [On-chain Bitcoin (Beta)](btc-onchain.md).
 * **Refunds.** Crypto top-ups to OpenRouter are never refundable. That is OpenRouter's policy. Check the credit amount before you pay.
 * **Minimum.** OpenRouter sets its own minimum top-up; see [Pay OpenRouter with crypto](https://checkout.rozo.ai/blog/pay-openrouter-with-crypto).
