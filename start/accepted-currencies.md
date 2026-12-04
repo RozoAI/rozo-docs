@@ -13,7 +13,7 @@ On [Rozo Checkout](https://checkout.rozo.ai/), choose a network first, then a co
 | Currency | Where you can pay | Availability |
 | --- | --- | --- |
 | <img src="../.gitbook/assets/currencies/usdc.png" alt="" data-size="line"> USDC | Ethereum, Arbitrum, Base, BNB Chain, Polygon, Solana, Stellar, HyperEVM, Arc, Celo | Arc and Celo are available through dedicated Checkout pages (Celo Beta). HyperEVM is an API route. |
-| <img src="../.gitbook/assets/currencies/usdt.png" alt="" data-size="line"> USDT | Ethereum, Arbitrum, BNB Chain, Polygon, Solana, Celo, TRON, TON | Celo and TRON are Beta. Checkout has dedicated Celo, TRON and TON pages. The API offers TRON USDT through a separate payment option settling in USDC on Base or Stellar. |
+| <img src="../.gitbook/assets/currencies/usdt.png" alt="" data-size="line"> USDT | Ethereum, Arbitrum, BNB Chain, Polygon, Solana, Celo, TRON, TON | Celo is Beta. Checkout has dedicated Celo, TRON and TON pages. The API offers TRON USDT through a separate Beta payment option settling in USDC on Base or Stellar. |
 | <img src="../.gitbook/assets/currencies/usdt0.svg" alt="" data-size="line"> USDT0 | Stellar | Beta. Use the Stellar asset code USDT0. API only, on specific routes. |
 | <img src="../.gitbook/assets/currencies/eurc.png" alt="" data-size="line"> EURC | Base, Stellar | API only, for payments and settlement on supported routes. |
 | <img src="../.gitbook/assets/currencies/ethereum.png" alt="" data-size="line"> ETH | Ethereum, Base, Arbitrum | Merchant API Beta by invitation. Checkout when offered on the invoice. |
@@ -22,7 +22,7 @@ On [Rozo Checkout](https://checkout.rozo.ai/), choose a network first, then a co
 | <img src="../.gitbook/assets/currencies/polygon.png" alt="" data-size="line"> POL | Polygon | Merchant API Beta by invitation. Checkout when offered on the invoice. |
 | <img src="../.gitbook/assets/currencies/btc.png" alt="" data-size="line"> BTC | Bitcoin Lightning, Bitcoin mainnet | Checkout issues a Lightning invoice or, for eligible on-chain invoices (Beta), a one-time Bitcoin address. Choose the matching network. Both are offered on [checkout.rozo.ai/btc](https://checkout.rozo.ai/btc). |
 | <img src="../.gitbook/assets/currencies/zcash.png" alt="" data-size="line"> ZEC | Zcash | The [Zcash checkout](https://checkout.rozo.ai/zec) offers transparent ZEC. For an eligible invoice, the Checkout home page and the Checkout CLI also offer shielded ZEC (Beta). The CLI creates deposit instructions for your external Zcash wallet. |
-| <img src="../.gitbook/assets/currencies/tron.png" alt="" data-size="line"> TRX | TRON | Dedicated TRON Checkout route (Beta). |
+| <img src="../.gitbook/assets/currencies/tron.png" alt="" data-size="line"> TRX | TRON | Dedicated TRON Checkout route. |
 | <img src="../.gitbook/assets/currencies/ton.svg" alt="" data-size="line"> Gram (TON, Toncoin) | TON | Dedicated web Checkout route (Beta), when the page offers Gram. |
 
 [Hosted Checkout availability by web, CLI and MCP](../products/checkout/README.md#supported-coins-and-chains) · [Token contract addresses and issuers](token-contract-addresses.md) · [Payment fees](../integration/api-doc/api-for-advanced-used/get-fees.md)
