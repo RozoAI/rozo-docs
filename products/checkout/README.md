@@ -23,13 +23,13 @@ Labels are defined in [Overview](../../start/overview.md#status-labels). Beta an
 | Bitcoin | BTC over Lightning, on [checkout.rozo.ai/btc](https://checkout.rozo.ai/btc) | GA |
 | Bitcoin on-chain | BTC on the Bitcoin network, to a one-time address, invoices from $10, on [checkout.rozo.ai/btc](https://checkout.rozo.ai/btc). See [On-chain Bitcoin (Beta)](btc-onchain.md) | Beta |
 | Zcash (transparent) | ZEC on Zcash, paid to a one-time transparent (t1) address on [checkout.rozo.ai/zec](https://checkout.rozo.ai/zec) only | Dedicated route |
-| TRON | USDT or TRX on TRON, on [checkout.rozo.ai/tron](https://checkout.rozo.ai/tron) | Beta, dedicated route |
+| TRON | USDT or TRX on TRON, on [checkout.rozo.ai/tron](https://checkout.rozo.ai/tron) | Dedicated route |
 | TON: USDT | USDT on TON, on [checkout.rozo.ai/ton](https://checkout.rozo.ai/ton) | Dedicated route |
 | TON: Gram | Gram (TON, Toncoin), the network's own coin, on [checkout.rozo.ai/ton](https://checkout.rozo.ai/ton) only when the page shows the Gram option | Beta, dedicated route |
 | Arc | USDC on Arc, on [checkout.rozo.ai/arc](https://checkout.rozo.ai/arc) only | Dedicated route |
 | Celo | USDT or USDC on Celo, on [checkout.rozo.ai/celo](https://checkout.rozo.ai/celo) only | Beta, dedicated route |
 
-On-chain Bitcoin (Beta) and BTC over Lightning are separate rails: pick the one that matches the wallet you send from. USDT is not accepted on Base or Stellar. TRON (Beta) and TON are paid on the dedicated pages [checkout.rozo.ai/tron](https://checkout.rozo.ai/tron) and [checkout.rozo.ai/ton](https://checkout.rozo.ai/ton); the MCP server can also create USDT or TRX orders on TRON and USDT orders on TON, while Gram is web only: the exact amount shown must arrive, so add your exchange's withdrawal fee on top of it when you withdraw, and the order window is 60 minutes.
+On-chain Bitcoin (Beta) and BTC over Lightning are separate rails: pick the one that matches the wallet you send from. USDT is not accepted on Base or Stellar. TRON and TON are paid on the dedicated pages [checkout.rozo.ai/tron](https://checkout.rozo.ai/tron) and [checkout.rozo.ai/ton](https://checkout.rozo.ai/ton); the MCP server can also create USDT or TRX orders on TRON and USDT orders on TON, while Gram is web only: the exact amount shown must arrive, so add your exchange's withdrawal fee on top of it when you withdraw, and the order window is 60 minutes.
 
 Where each one works:
 
@@ -41,7 +41,7 @@ Where each one works:
 | Native coins | Yes, when the invoice's quote lists the coin | Yes, when the invoice's quote lists the coin | Yes, when the invoice's quote lists the coin |
 | Transparent ZEC | [checkout.rozo.ai/zec](https://checkout.rozo.ai/zec) | Use the dedicated web page | Points to /zec |
 | Shielded ZEC (Beta) | Checkout home, when offered for the invoice | With an eligible quote, `--with zec --shielded` creates deposit instructions. The user pays from an external Zcash wallet. | Use Checkout or the CLI |
-| TRON (Beta): USDT or TRX | [checkout.rozo.ai/tron](https://checkout.rozo.ai/tron) | No | Yes, when `quote_invoice` reports TRON open for the invoice |
+| TRON: USDT or TRX | [checkout.rozo.ai/tron](https://checkout.rozo.ai/tron) | No | Yes, when `quote_invoice` reports TRON open for the invoice |
 | TON: USDT | [checkout.rozo.ai/ton](https://checkout.rozo.ai/ton) | No | Yes, when `quote_invoice` reports TON open for the invoice |
 | Gram (TON, Toncoin), Beta | [checkout.rozo.ai/ton](https://checkout.rozo.ai/ton), only when the page shows the Gram option | No | No: points to [checkout.rozo.ai/ton](https://checkout.rozo.ai/ton) |
 | USDC on Arc | [checkout.rozo.ai/arc](https://checkout.rozo.ai/arc) only | No | No: points to [checkout.rozo.ai/arc](https://checkout.rozo.ai/arc) |
