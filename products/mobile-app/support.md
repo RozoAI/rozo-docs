@@ -2,6 +2,12 @@
 
 Welcome to Rozo App Support! This page provides resources and information to help you get the most out of the Rozo app.
 
+## Delete your Rozo Wallet account
+
+To request deletion of your Rozo Wallet account and its associated data without installing the app, email [Rozo Wallet support](mailto:hi@rozo.ai?subject=Delete%20my%20Rozo%20Wallet%20account) at **hi@rozo.ai**. Ask to delete your wallet account. If you still use the app, you can also open Wallet Settings, choose **Delete Account**, review the details and confirm with your passkey. Keep your private keys, recovery codes and passkey credentials private.
+
+Deletion covers your Rozo profile and handle, wallet mapping, login and signer records, sessions, referrals, push tokens, preferences and analytics links. Your Stellar address, balances and public blockchain history stay on-chain. Deleting your account does not transfer funds. Rozo retains financial and transaction records where required by law, typically for five to seven years. See the [Rozo Privacy Policy](../../contact/contact-us/privacy-policy.md#6-data-retention) for details.
+
 ## Contact Information
 
 We're here to help! Reach out to us through any of the following channels:
