@@ -15,6 +15,39 @@ Every payment request includes a `destination.receiverAddress`, and ROZO routes 
 
 Register a Wallet app and use its Orders API key from your backend. [Make Your First API Request](first-request.md) covers setup and the example client.
 
+## Stellar USDC to Base USDC by payment method
+
+**Availability.** The per-order address format below is for approved integrations. Public Bridge access and reusable wallet deposits have separate release gates.
+
+| Customer action | What your backend sends | What the customer sees |
+| --- | --- | --- |
+| Pay to address | On a fixed-amount Stellar USDC to Base USDC order, add `"stellarPayinMode": "dedicated_address"` inside `source`. | One Stellar G address for this order. A classic G wallet or Soroban C wallet can send the quoted Stellar USDC amount without a memo. |
+| Connect wallet | Use your existing request and signing flow. Omit `source.stellarPayinMode`. | The existing wallet instructions, including the memo or contract details supplied for that order. |
+
+For an `exactOut` order, the following fragment shows the source and destination fields of `POST /payments`. Supply the usual order, application and display fields from the quick start. Keep the Orders API key on your server.
+
+```json
+{
+  "source": {
+    "chainId": "1500",
+    "tokenSymbol": "USDC",
+    "stellarPayinMode": "dedicated_address"
+  },
+  "destination": {
+    "chainId": "8453",
+    "tokenSymbol": "USDC",
+    "receiverAddress": "<recipient Base address>",
+    "amount": "10.00"
+  }
+}
+```
+
+When the order is unpaid and `source.stellarPayin.status` is `pending`, poll `GET /payments/{id}` on the same order and hide copy and QR controls. Show the address only after the status becomes `ready`, the order is still payable, `expiresAt` in the Stellar pay-in block is in the future, and the response supplies `source.receiverAddress` with a null `source.receiverMemo`. Display `source.amount` and the expiry. If allocation fails, show the error and offer a retry. Render existing orders from their saved instructions, including any required memo. Track `payment_payout_completed` and the destination transaction for settlement.
+
+### Reusable deposits to a Base wallet
+
+This separate integration is in development. A partner backend requests a binding for its application and the user's Base wallet. It can show the Stellar deposit address only while that binding is active. An expired binding must be reactivated before another payment. Keep single-order addresses out of saved wallet deposit instructions.
+
 ## Pages
 
 * [API Quick Start](api-quick-start.md): quote, create and track a Base USDC to Stellar transfer.
