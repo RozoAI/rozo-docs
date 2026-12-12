@@ -10,7 +10,7 @@ On [Rozo Checkout](https://checkout.rozo.ai/), choose a network first, then a co
 
 ## Pay In Tokens and Chains
 
-Using Phantom on Solana? Check the token on your order. [Phantom CASH](../integration/api-doc/supported-tokens-and-chains.md#phantom-cash-on-solana) cannot be used for USDC or USDT orders.
+Using Phantom on Solana? Check the token on your order. [Phantom CASH](../integration/api-doc/supported-tokens-and-chains.md#phantom-cash-on-solana) is not accepted for direct payment. Before paying, swap it in your wallet for the exact token on the order. If you already sent CASH, contact support before doing anything else.
 
 | Currency | Where you can pay | Availability |
 | --- | --- | --- |
