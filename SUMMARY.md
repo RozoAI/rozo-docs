@@ -33,6 +33,7 @@
   * [Make Your First API Request](integration/api-doc/first-request.md)
   * [Bridge & Wallet API](integration/api-doc/bridge-api.md)
     * [API Quick Start](integration/api-doc/api-quick-start.md)
+    * [Stellar USDC without a source memo (preview)](integration/api-doc/stellar-usdc-no-memo.md)
     * [Wallet Top-up](integration/api-doc/api-for-advanced-used/wallet-topup.md)
     * [Wallet Deposit API](integration/api-doc/deposit-api.md)
     * [Get Fees](integration/api-doc/api-for-advanced-used/get-fees.md)

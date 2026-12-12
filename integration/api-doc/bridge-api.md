@@ -18,6 +18,7 @@ Register a Wallet app and use its Orders API key from your backend. [Make Your F
 ## Pages
 
 * [API Quick Start](api-quick-start.md): quote, create and track a Base USDC to Stellar transfer.
+* [Stellar USDC without a source memo](stellar-usdc-no-memo.md) (preview, requires activation). Use a dedicated address for one fixed-amount order. Includes an Apidog import.
 * [Wallet Top-up](api-for-advanced-used/wallet-topup.md): `anyAmount` deposits: send any amount, the system detects it automatically.
 * [Get Fees](api-for-advanced-used/get-fees.md): preview fees with `dryrun=true` before creating a payment.
 * [Stellar Smart Account Payments](api-for-advanced-used/stellar-contract-payments.md): pay from Soroban contract addresses (C-addresses) to EVM and Solana.
