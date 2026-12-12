@@ -8,7 +8,7 @@ For your existing connected-wallet or shared-address flow, omit `source.stellarP
 
 ## Import into Apidog
 
-Download the [OpenAPI 3.0 file](https://raw.githubusercontent.com/RozoAI/rozo-docs/59c4e99fba4742486797cc0e485e4f3b58a0da55/docs/openapi-stellar-usdc-no-memo.yaml) and import it as an OpenAPI file into a private project. It contains create, read by payment ID and recover by order ID. Use a mock environment to explore the examples. The server in the file is the production URL. The placeholders are intentionally unusable. Do not run a live create request without activation and authorization.
+Download the [OpenAPI 3.0 file](https://raw.githubusercontent.com/RozoAI/rozo-docs/d6860a862cb19d3761103c4b563fff0a814be3db/docs/openapi-stellar-usdc-no-memo.yaml) and import it as an OpenAPI file into a private project. It contains create, read by payment ID and recover by order ID. Compare the ordinary Hub request (omit `stellarPayinMode`, use `memoOrderId` and copy the returned memo) with the dedicated request (set `stellarPayinMode`, use a different `orderId` and omit the source memo). Use a mock environment to explore the examples. The server in the file is the production URL. The placeholders are intentionally unusable. Do not run a live create request without activation and authorization.
 
 Use your backend to call `https://intentapiv4.rozo.ai/functions/v1/payment-api`. Set `Content-Type: application/json` and provide the Orders API key for the same app in `X-API-Key`. Keep the key out of browser code, mobile binaries and exported collections. See [API setup](first-request.md).
 

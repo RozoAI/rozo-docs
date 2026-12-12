@@ -3,7 +3,8 @@ info:
   title: ROZO Bridge and Wallet | Stellar USDC without a source memo
   version: 0.1.0
   description: |
-    Integration preview for activated apps only. Disabled by default.
+    Dedicated mode is a preview for activated apps only, disabled by default.
+    The ordinary Hub example uses a separate order and requires its returned memo.
     Import into a private Apidog project. Use mocks until authorized.
     Never pay an example address. Use only a fresh, verified order.
 servers:
@@ -26,7 +27,17 @@ paths:
             schema:
               $ref: '#/components/schemas/CreateOrder'
             examples:
+              ordinaryHubMemoBase:
+                summary: Ordinary Stellar Hub plus memo. Use a separate order ID.
+                value:
+                  appId: '{{walletAppId}}'
+                  orderId: '{{memoOrderId}}'
+                  type: exactIn
+                  display: {title: Bridge Stellar USDC, currency: USD}
+                  source: {chainId: '1500', tokenSymbol: USDC, amount: '10.00'}
+                  destination: {chainId: '8453', tokenSymbol: USDC, receiverAddress: '{{baseRecipient}}'}
               exactInBase:
+                summary: Dedicated address for the same route. Omit the source memo.
                 value:
                   appId: '{{walletAppId}}'
                   orderId: '{{orderId}}'
@@ -110,12 +121,15 @@ components:
             currency: {type: string}
         source:
           type: object
-          required: [chainId, tokenSymbol, stellarPayinMode]
+          required: [chainId, tokenSymbol]
           properties:
             chainId: {type: string, enum: ['1500']}
             tokenSymbol: {type: string, enum: [USDC]}
             amount: {type: string, description: Required for exactIn.}
-            stellarPayinMode: {type: string, enum: [dedicated_address]}
+            stellarPayinMode:
+              type: string
+              enum: [dedicated_address]
+              description: Required only for a dedicated address. Omit for ordinary Hub plus memo.
         destination:
           type: object
           required: [chainId, tokenSymbol, receiverAddress]
@@ -140,7 +154,7 @@ components:
             tokenSymbol: {type: string}
             amount: {type: string}
             receiverAddress: {type: string, description: Empty while pending. Never pay a placeholder.}
-            receiverMemo: {type: string, nullable: true, description: Must be null for a dedicated source.}
+            receiverMemo: {type: string, nullable: true, description: Copy the returned memo exactly for Hub orders. Null for a dedicated source.}
             stellarPayin:
               type: object
               description: Require version 2 and ready before presenting a new dedicated order.
@@ -166,10 +180,23 @@ components:
           schema:
             $ref: '#/components/schemas/Payment'
           examples:
+            ordinaryHubMemoBase:
+              summary: Partial response. Send only with the exact returned memo.
+              value:
+                id: 509b78d8-bfb6-4f28-8956-3266fd130071
+                orderId: '{{memoOrderId}}'
+                status: payment_unpaid
+                source:
+                  chainId: '1500'
+                  tokenSymbol: USDC
+                  amount: '10.00'
+                  receiverAddress: '{{stellarHubGAddress}}'
+                  receiverMemo: '{{stellarHubMemo}}'
             preparing:
               summary: Partial response. Hide the QR code and poll.
               value:
                 id: 61ee932b-4ef9-4580-a7b5-ef440589891f
+                orderId: '{{orderId}}'
                 status: payment_unpaid
                 source:
                   chainId: '1500'
@@ -182,6 +209,7 @@ components:
               summary: Partial response with an unusable placeholder. Omit the source memo.
               value:
                 id: 61ee932b-4ef9-4580-a7b5-ef440589891f
+                orderId: '{{orderId}}'
                 status: payment_unpaid
                 source:
                   chainId: '1500'
