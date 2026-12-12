@@ -10,6 +10,8 @@ On [Rozo Checkout](https://checkout.rozo.ai/), choose a network first, then a co
 
 ## Pay In Tokens and Chains
 
+Using Phantom on Solana? Check the token on your order. [Phantom CASH](../integration/api-doc/supported-tokens-and-chains.md#phantom-cash-on-solana) cannot be used for USDC or USDT orders.
+
 | Currency | Where you can pay | Availability |
 | --- | --- | --- |
 | <img src="../.gitbook/assets/currencies/usdc.png" alt="" data-size="line"> USDC | Ethereum, Arbitrum, Base, BNB Chain, Polygon, Solana, Stellar, HyperEVM, Arc, Celo | Arc and Celo are available through dedicated Checkout pages (Celo Beta). HyperEVM is an API route. |
