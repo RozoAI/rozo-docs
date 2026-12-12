@@ -1,0 +1,207 @@
+openapi: 3.0.3
+info:
+  title: ROZO Bridge and Wallet | Stellar USDC without a source memo
+  version: 0.1.0
+  description: |
+    Integration preview for activated apps only. Disabled by default.
+    Import into a private Apidog project. Use mocks until authorized.
+    Never pay an example address. Use only a fresh, verified order.
+servers:
+  - url: https://intentapiv4.rozo.ai/functions/v1/payment-api
+    description: Production. No sandbox or public activation is implied.
+security:
+  - OrdersKey: []
+paths:
+  /payments:
+    post:
+      operationId: createDedicatedStellarOrder
+      summary: Create one fixed-amount Stellar USDC order
+      description: |
+        Save a unique orderId before submitting. A pending order has no
+        payable address. Never retry with a different mode or order ID.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrder'
+            examples:
+              exactInBase:
+                value:
+                  appId: '{{walletAppId}}'
+                  orderId: '{{orderId}}'
+                  type: exactIn
+                  display: {title: Bridge Stellar USDC, currency: USD}
+                  source: {chainId: '1500', tokenSymbol: USDC, amount: '10.00', stellarPayinMode: dedicated_address}
+                  destination: {chainId: '8453', tokenSymbol: USDC, receiverAddress: '{{baseRecipient}}'}
+              exactOutSolana:
+                value:
+                  appId: '{{walletAppId}}'
+                  orderId: '{{solanaOrderId}}'
+                  type: exactOut
+                  display: {title: Bridge Stellar USDC, currency: USD}
+                  source: {chainId: '1500', tokenSymbol: USDC, stellarPayinMode: dedicated_address}
+                  destination: {chainId: '900', tokenSymbol: USDC, amount: '10.00', receiverAddress: '{{solanaRecipient}}'}
+      responses:
+        '201':
+          $ref: '#/components/responses/Order'
+        '400':
+          $ref: '#/components/responses/Error'
+        '403':
+          $ref: '#/components/responses/Error'
+        '409':
+          $ref: '#/components/responses/Error'
+        '503':
+          $ref: '#/components/responses/Error'
+        default:
+          $ref: '#/components/responses/Error'
+  /payments/{paymentId}:
+    get:
+      operationId: readDedicatedStellarOrder
+      summary: Poll the same order until ready and reconcile delivery
+      parameters:
+        - in: path
+          name: paymentId
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        '200':
+          $ref: '#/components/responses/Order'
+        default:
+          $ref: '#/components/responses/Error'
+  /payments/order/{appId}/{orderId}:
+    get:
+      operationId: recoverDedicatedStellarOrder
+      summary: Recover an order after a timeout or duplicate order ID
+      parameters:
+        - in: path
+          name: appId
+          required: true
+          schema: {type: string}
+        - in: path
+          name: orderId
+          required: true
+          schema: {type: string}
+      responses:
+        '200':
+          $ref: '#/components/responses/Order'
+        default:
+          $ref: '#/components/responses/Error'
+components:
+  securitySchemes:
+    OrdersKey:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: Use the matching app's Orders API key on your backend only.
+  schemas:
+    CreateOrder:
+      type: object
+      required: [appId, orderId, type, display, source, destination]
+      properties:
+        appId: {type: string}
+        orderId: {type: string, description: Unique per app. Preserve on recovery.}
+        type: {type: string, enum: [exactIn, exactOut]}
+        display:
+          type: object
+          required: [title, currency]
+          properties:
+            title: {type: string}
+            currency: {type: string}
+        source:
+          type: object
+          required: [chainId, tokenSymbol, stellarPayinMode]
+          properties:
+            chainId: {type: string, enum: ['1500']}
+            tokenSymbol: {type: string, enum: [USDC]}
+            amount: {type: string, description: Required for exactIn.}
+            stellarPayinMode: {type: string, enum: [dedicated_address]}
+        destination:
+          type: object
+          required: [chainId, tokenSymbol, receiverAddress]
+          properties:
+            chainId: {type: string}
+            tokenSymbol: {type: string}
+            receiverAddress: {type: string}
+            receiverMemo: {type: string, description: Preserve any required destination memo.}
+            amount: {type: string, description: Required for exactOut.}
+    Payment:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        appId: {type: string}
+        orderId: {type: string}
+        status: {type: string, description: Reconcile payment_payout_completed with destination.txHash.}
+        expiresAt: {type: string, format: date-time, nullable: true}
+        source:
+          type: object
+          properties:
+            chainId: {type: string}
+            tokenSymbol: {type: string}
+            amount: {type: string}
+            receiverAddress: {type: string, description: Empty while pending. Never pay a placeholder.}
+            receiverMemo: {type: string, nullable: true, description: Must be null for a dedicated source.}
+            stellarPayin:
+              type: object
+              description: Require version 2 and ready before presenting a new dedicated order.
+              properties:
+                mode: {type: string, enum: [dedicated_address]}
+                proofVersion: {type: integer, enum: [2]}
+                status: {type: string, enum: [pending, ready]}
+                expiresAt: {type: string, format: date-time, nullable: true}
+        destination:
+          type: object
+          properties:
+            chainId: {type: string}
+            tokenSymbol: {type: string}
+            amount: {type: string}
+            receiverAddress: {type: string}
+            receiverMemo: {type: string, nullable: true}
+            txHash: {type: string, nullable: true}
+  responses:
+    Order:
+      description: Check the saved order and expiry. Never use pending or expired payment instructions.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Payment'
+          examples:
+            preparing:
+              summary: Partial response. Hide the QR code and poll.
+              value:
+                id: 61ee932b-4ef9-4580-a7b5-ef440589891f
+                status: payment_unpaid
+                source:
+                  chainId: '1500'
+                  tokenSymbol: USDC
+                  amount: '10.00'
+                  receiverAddress: ''
+                  receiverMemo: null
+                  stellarPayin: {mode: dedicated_address, proofVersion: 2, status: pending, expiresAt: '2030-01-01T12:00:00Z'}
+            ready:
+              summary: Partial response with an unusable placeholder. Omit the source memo.
+              value:
+                id: 61ee932b-4ef9-4580-a7b5-ef440589891f
+                status: payment_unpaid
+                source:
+                  chainId: '1500'
+                  tokenSymbol: USDC
+                  amount: '10.00'
+                  receiverAddress: '{{orderSpecificGAddress}}'
+                  receiverMemo: null
+                  stellarPayin: {mode: dedicated_address, proofVersion: 2, status: ready, expiresAt: '2030-01-01T12:00:00Z'}
+    Error:
+      description: Inspect error.code. Never silently fall back to a shared address.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              requestId: {type: string}
+              error:
+                type: object
+                properties:
+                  code: {type: string}
+                  message: {type: string}
+              data:
+                $ref: '#/components/schemas/Payment'
