@@ -57,13 +57,13 @@ paths:
         '201':
           $ref: '#/components/responses/Order'
         '400':
-          $ref: '#/components/responses/Error'
+          $ref: '#/components/responses/Error400'
         '403':
-          $ref: '#/components/responses/Error'
+          $ref: '#/components/responses/Error403'
         '409':
-          $ref: '#/components/responses/Error'
+          $ref: '#/components/responses/Error409'
         '503':
-          $ref: '#/components/responses/Error'
+          $ref: '#/components/responses/Error503'
         default:
           $ref: '#/components/responses/Error'
   /payments/{paymentId}:
@@ -106,6 +106,22 @@ components:
       name: X-API-Key
       description: Use the matching app's Orders API key on your backend only.
   schemas:
+    ErrorBody:
+      type: object
+      properties:
+        requestId: {type: string}
+        error:
+          type: object
+          properties:
+            code: {type: string}
+            message: {type: string}
+    ConflictBody:
+      allOf:
+        - $ref: '#/components/schemas/ErrorBody'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/Payment'
     CreateOrder:
       type: object
       required: [appId, orderId, type, display, source, destination]
@@ -218,36 +234,78 @@ components:
                   receiverAddress: '{{orderSpecificGAddress}}'
                   receiverMemo: null
                   stellarPayin: {mode: dedicated_address, proofVersion: 2, status: ready, expiresAt: '2030-01-01T12:00:00Z'}
+    Error400:
+      description: Inspect error.code. Never silently fall back to a shared address.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorBody'
+          examples:
+            invalidStellarPayinMode:
+              summary: Correct the mode.
+              value:
+                requestId: mock-invalidStellarPayinMode
+                error: {code: invalidStellarPayinMode}
+            stellarPayinModeUnsupported:
+              summary: Check the requested scenario.
+              value:
+                requestId: mock-stellarPayinModeUnsupported
+                error: {code: stellarPayinModeUnsupported}
+    Error403:
+      description: Inspect error.code. Never silently fall back to a shared address.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorBody'
+          examples:
+            stellarDedicatedAddressNotAllowed:
+              summary: Check activation for this app. Never switch automatically.
+              value:
+                requestId: mock-stellarDedicatedAddressNotAllowed
+                error: {code: stellarDedicatedAddressNotAllowed}
+    Error409:
+      description: Inspect error.code. Never silently fall back to a shared address.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ConflictBody'
+          examples:
+            orderIdConflict:
+              summary: Recover by order ID. Compare all terms before resuming.
+              value:
+                requestId: mock-orderIdConflict
+                error: {code: orderIdConflict}
+                data: {id: 61ee932b-4ef9-4580-a7b5-ef440589891f, orderId: '{{orderId}}', status: payment_unpaid}
+            payinModeConflict:
+              summary: Stop. Preserve the original payment method.
+              value:
+                requestId: mock-payinModeConflict
+                error: {code: payinModeConflict}
+            stellarDedicatedAddressDestinationMismatch:
+              summary: Recover the original order and verify the frozen destination. Do not overwrite it.
+              value:
+                requestId: mock-stellarDedicatedAddressDestinationMismatch
+                error: {code: stellarDedicatedAddressDestinationMismatch}
+    Error503:
+      description: Inspect error.code. Never silently fall back to a shared address.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorBody'
+          examples:
+            stellarDedicatedAddressCapacity:
+              summary: Hide the QR. Recover by order ID and back off while unavailable.
+              value:
+                requestId: mock-stellarDedicatedAddressCapacity
+                error: {code: stellarDedicatedAddressCapacity}
+            stellarRouteUnavailable:
+              summary: Hide the QR. Recover by order ID and back off while unavailable.
+              value:
+                requestId: mock-stellarRouteUnavailable
+                error: {code: stellarRouteUnavailable}
     Error:
       description: Inspect error.code. Never silently fall back to a shared address.
       content:
         application/json:
           schema:
-            type: object
-            properties:
-              requestId: {type: string}
-              error:
-                type: object
-                properties:
-                  code: {type: string}
-                  message: {type: string}
-              data:
-                $ref: '#/components/schemas/Payment'
-
-          examples:
-            unsupported:
-              summary: HTTP 400. Correct the request before creating another order.
-              value:
-                error: {code: stellarPayinModeUnsupported}
-            notAllowed:
-              summary: HTTP 403. Check activation for this app. Never switch automatically.
-              value:
-                error: {code: stellarDedicatedAddressNotAllowed}
-            conflict:
-              summary: HTTP 409. Look up the saved order and verify all terms.
-              value:
-                error: {code: orderIdConflict}
-            unavailable:
-              summary: HTTP 503. Hide the QR and reconcile by order ID before retrying.
-              value:
-                error: {code: stellarDedicatedAddressCapacity}
+            $ref: '#/components/schemas/ErrorBody'

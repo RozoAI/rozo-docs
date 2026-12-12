@@ -28,17 +28,34 @@ Keep the same backend endpoint, `POST /payments`. To request **Pay to address** 
 | QR display | Keep the returned memo visible with the address | Show the address only after the readiness checks below. Never encode a placeholder or a memo. |
 | Destination memo | Preserve it when required | Preserve it when required |
 
-Compare the `source` fields of two unpaid orders with different order IDs. This partial diff shows the dedicated order **after** activation. Until then, a pending order has no payable address.
+These partial responses belong to **separate orders**. Never migrate an existing order between modes.
 
-```diff
-- "receiverAddress": "{{stellarHubGAddress}}",
-- "receiverMemo": "{{stellarHubMemo}}"
-+ "receiverAddress": "{{orderSpecificGAddress}}",
-+ "receiverMemo": null,
-+ "stellarPayin": {
-+   "mode": "dedicated_address", "proofVersion": 2,
-+   "status": "ready", "expiresAt": "{{expiryUtc}}"
-+ }
+**Shared order**
+
+```json
+{
+  "orderId": "{{memoOrderId}}",
+  "source": {
+    "receiverAddress": "{{stellarHubGAddress}}",
+    "receiverMemo": "{{stellarHubMemo}}"
+  }
+}
+```
+
+**Dedicated order after activation**. Until then, a pending order has no payable address.
+
+```json
+{
+  "orderId": "{{orderId}}",
+  "source": {
+    "receiverAddress": "{{orderSpecificGAddress}}",
+    "receiverMemo": null,
+    "stellarPayin": {
+      "mode": "dedicated_address", "proofVersion": 2,
+      "status": "ready", "expiresAt": "2030-01-01T12:00:00Z"
+    }
+  }
+}
 ```
 
 Keep ordinary route, amount and permission errors in both flows. In dedicated mode also handle address preparation, unavailability and conflicts as listed below. Never turn a failed address request into a second payment.
@@ -49,7 +66,7 @@ A missing memo alone never identifies a dedicated order. Keep existing connected
 
 ## Import into Apidog
 
-Download the [OpenAPI 3.0 file](https://raw.githubusercontent.com/RozoAI/rozo-docs/d6860a862cb19d3761103c4b563fff0a814be3db/docs/openapi-stellar-usdc-no-memo.yaml) and import it as an OpenAPI file into a private project. It contains create, read by payment ID and recover by order ID. Compare the ordinary Hub request (omit `stellarPayinMode`, use `memoOrderId` and copy the returned memo) with the dedicated request (set `stellarPayinMode`, use a different `orderId` and omit the source memo). Use a mock environment to explore the examples. The server in the file is the production URL. The placeholders are intentionally unusable. Do not run a live create request without activation and authorization.
+Download the [OpenAPI 3.0 file (collection version 0.2.0)](https://raw.githubusercontent.com/RozoAI/rozo-docs/main/docs/openapi-stellar-usdc-no-memo.yaml) and import it as an OpenAPI file into a private project. It contains create, read by payment ID and recover by order ID. Compare the ordinary Hub request (omit `stellarPayinMode`, use `memoOrderId` and copy the returned memo) with the dedicated request (set `stellarPayinMode`, use a different `orderId` and omit the source memo). Use a mock environment to explore the examples. The server in the file is the production URL. The placeholders are intentionally unusable. Do not run a live create request without activation and authorization.
 
 Use your backend to call `https://intentapiv4.rozo.ai/functions/v1/payment-api`. Set `Content-Type: application/json` and provide the Orders API key for the same app in `X-API-Key`. Keep the key out of browser code, mobile binaries and exported collections. See [API setup](first-request.md).
 
@@ -133,7 +150,8 @@ Show the exact returned `source.amount`, the address and the countdown. Omit the
 | Observation | Wallet action |
 | --- | --- |
 | Create times out or returns HTTP 409 `orderIdConflict` | Recover with `GET /payments/order/{appId}/{orderId}` using the same app and order ID. Compare the original terms before resuming. A conflict may include the existing order under `data`. |
-| HTTP 409 `payinModeConflict` or `stellarDedicatedAddressDestinationMismatch` | Stop. The existing order uses another method. Never overwrite its payment instructions. |
+| HTTP 409 `stellarDedicatedAddressDestinationMismatch` | Recover the original order by order ID. Verify its frozen destination and memo. Do not overwrite them or retry with a different recipient. |
+| HTTP 409 `payinModeConflict` | Stop. The existing order uses another method. Never overwrite its payment instructions. |
 | HTTP 400 `invalidStellarPayinMode` or `stellarPayinModeUnsupported` | Correct the request or choose an eligible flow before creating an order. |
 | HTTP 403 `stellarDedicatedAddressNotAllowed` | Check the app and key with ROZO. Do not fall back automatically. |
 | HTTP 503, including `stellarDedicatedAddressCapacity` or `stellarRouteUnavailable` | Hide payment instructions. Recover the original order first. Back off while unavailable. |
