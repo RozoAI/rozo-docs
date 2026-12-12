@@ -6,6 +6,32 @@ For **Pay to address**, a Bridge or third-party wallet can request a new Stellar
 
 For your existing connected-wallet or shared-address flow, omit `source.stellarPayinMode` and follow the returned instructions, including any source memo. Keep the two flows separate. A dedicated address cannot be reused for top-ups or rotated into a different payment method.
 
+## What changes in the API?
+
+Keep the same backend endpoint, `POST /payments`. To request **Pay to address** for a new order, change only the following field inside the existing request. This is a diff, not a complete request body.
+
+```diff
+  "source": {
+    "chainId": "1500",
+    "tokenSymbol": "USDC",
+-   "amount": "10.00"
++   "amount": "10.00",
++   "stellarPayinMode": "dedicated_address"
+  }
+```
+
+| What to check | Shared Hub with memo | Dedicated address |
+| --- | --- | --- |
+| Request | Omit `source.stellarPayinMode` | Set it to `dedicated_address` |
+| Source address | Shared G address | Unique G address for this order |
+| Source memo | Send the exact `source.receiverMemo` | Require `source.receiverMemo` to be null. Omit the memo from the transfer. |
+| QR display | Keep the returned memo visible with the address | Show the address only after the readiness checks below. Never encode a placeholder or a memo. |
+| Destination memo | Preserve it when required | Preserve it when required |
+
+**QR flow for wallets and bridges.** Request the address only when the user selects this method. While pending, display a preparation message and poll the original payment ID. Before showing a QR, check the order is unpaid and unexpired, `source.stellarPayin.mode` is `dedicated_address`, `proofVersion` is 2, `status` is `ready`, the G address is valid and the source memo is null. Display Stellar, USDC, the amount and expiry beside the QR. Hide the QR on expiry, settlement or conflicting instructions. A ready address is not proof of payment.
+
+A missing memo alone never identifies a dedicated order. Keep existing connected-wallet and Soroban contract-payment integrations on their original flow. Never change the mode of an existing order or reuse its address for another order.
+
 ## Import into Apidog
 
 Download the [OpenAPI 3.0 file](https://raw.githubusercontent.com/RozoAI/rozo-docs/d6860a862cb19d3761103c4b563fff0a814be3db/docs/openapi-stellar-usdc-no-memo.yaml) and import it as an OpenAPI file into a private project. It contains create, read by payment ID and recover by order ID. Compare the ordinary Hub request (omit `stellarPayinMode`, use `memoOrderId` and copy the returned memo) with the dedicated request (set `stellarPayinMode`, use a different `orderId` and omit the source memo). Use a mock environment to explore the examples. The server in the file is the production URL. The placeholders are intentionally unusable. Do not run a live create request without activation and authorization.
