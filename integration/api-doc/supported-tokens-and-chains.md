@@ -22,6 +22,12 @@ Not offered through the API: USDT settlement (private beta), settlement in BTC o
 
 [See payment currencies and networks](../../start/accepted-currencies.md#pay-in-tokens-and-chains).
 
+### Phantom CASH on Solana
+
+CASH is a separate token. Rozo does not currently accept it for direct payment. Never map CASH to USDC or USDT by currency value or symbol. Match the network and token mint to the order before requesting a transfer. Check [supported assets](https://intentapiv4.rozo.ai/functions/v1/payment-api/payments/supported) and confirm the route with a quote.
+
+If a customer already sent CASH, ask them to keep the Solana transaction signature and contact support with their order ID. Do not request a second payment while the first transfer is under review.
+
 ## Pay Out Tokens and Chains
 
 [See settlement currencies and networks](../../start/accepted-currencies.md#pay-out-tokens-and-chains).
