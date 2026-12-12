@@ -38,6 +38,12 @@ Download the [OpenAPI 3.0 file](https://raw.githubusercontent.com/RozoAI/rozo-do
 
 Use your backend to call `https://intentapiv4.rozo.ai/functions/v1/payment-api`. Set `Content-Type: application/json` and provide the Orders API key for the same app in `X-API-Key`. Keep the key out of browser code, mobile binaries and exported collections. See [API setup](first-request.md).
 
+## Check the price before creating an order
+
+Use `POST /payments?dryrun=true` with the proposed payment details. A successful fee preview has `status: "dryrun"`, `id: null` and no source address. For dedicated Stellar previews, `stellarPayinPreview.quoteOnly` is true and `stellarPayinPreview.paymentInstructionsIssued` is false. A price does not confirm that your app has address access, sufficient liquidity or a reserved slot. Never show a QR from a preview.
+
+For example, to quote 3,000 Stellar USDC to Solana USDC, use source chain `1500`, source amount `"3000.00"`, destination chain `900` and the intended Solana recipient. Read the current fee and destination amount from the response. A successful quote can still be followed by a rejected create. Keep the original payment method and show the error instead of automatically switching to a shared address.
+
 ## Create one order
 
 Use the [ordinary quote flow](api-quick-start.md) first. Check the app, fee, minimum amount, network, token and recipient. Quotes cannot be used to pay. The dedicated option changes the source instructions only. It cannot unlock a blocked route. For example, Base (`8453`), Solana (`900`) and BNB Chain (`56`) USDC remain subject to the ordinary quote and app permissions. BNB Chain USDC is different from native BNB. Preserve any required **destination** memo or tag and the original case of Solana addresses.
