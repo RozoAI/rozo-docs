@@ -59,6 +59,10 @@ The directory splits services into two groups: services you can pay through the 
 
 The MCP server reads `services.json` live (with a bundled snapshot as a fallback), so a service added to the directory shows up in `list_crypto_merchants`, `find_crypto_merchant` and `payment_options` without a new release.
 
+## Paying an OpenRouter order in chat
+
+Paste your OpenRouter Coinbase payment link into [Rozo chat](https://rozo.ai/chat?beta=wallet) and choose an available Solana asset. On the order card, select **Connect Wallet**, choose Phantom and review the payment in Phantom. If you already connected Phantom, use **Confirm in Phantom**. Check the asset, amount and recipient before approving. The invoice payment page remains available from the order card.
+
 ## Buying a gift card in chat
 
 Open [Rozo chat](https://rozo.ai/chat?beta=wallet) and enter a brand, country and amount, for example `GrabFood Thailand 50 THB`. The card shows the issuing country, available amounts and current price. Select **Change country** to see other regions for the brand. Netflix and Steam availability also depends on the country.
