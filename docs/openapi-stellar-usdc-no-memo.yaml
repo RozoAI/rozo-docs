@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: ROZO Bridge and Wallet | Stellar USDC without a source memo
-  version: 0.1.0
+  version: 0.2.0
   description: |
     Dedicated mode is a preview for activated apps only, disabled by default.
     The ordinary Hub example uses a separate order and requires its returned memo.
@@ -233,3 +233,21 @@ components:
                   message: {type: string}
               data:
                 $ref: '#/components/schemas/Payment'
+
+          examples:
+            unsupported:
+              summary: HTTP 400. Correct the request before creating another order.
+              value:
+                error: {code: stellarPayinModeUnsupported}
+            notAllowed:
+              summary: HTTP 403. Check activation for this app. Never switch automatically.
+              value:
+                error: {code: stellarDedicatedAddressNotAllowed}
+            conflict:
+              summary: HTTP 409. Look up the saved order and verify all terms.
+              value:
+                error: {code: orderIdConflict}
+            unavailable:
+              summary: HTTP 503. Hide the QR and reconcile by order ID before retrying.
+              value:
+                error: {code: stellarDedicatedAddressCapacity}

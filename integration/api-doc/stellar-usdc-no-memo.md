@@ -28,6 +28,21 @@ Keep the same backend endpoint, `POST /payments`. To request **Pay to address** 
 | QR display | Keep the returned memo visible with the address | Show the address only after the readiness checks below. Never encode a placeholder or a memo. |
 | Destination memo | Preserve it when required | Preserve it when required |
 
+Compare the `source` fields of two unpaid orders with different order IDs. This partial diff shows the dedicated order **after** activation. Until then, a pending order has no payable address.
+
+```diff
+- "receiverAddress": "{{stellarHubGAddress}}",
+- "receiverMemo": "{{stellarHubMemo}}"
++ "receiverAddress": "{{orderSpecificGAddress}}",
++ "receiverMemo": null,
++ "stellarPayin": {
++   "mode": "dedicated_address", "proofVersion": 2,
++   "status": "ready", "expiresAt": "{{expiryUtc}}"
++ }
+```
+
+Keep ordinary route, amount and permission errors in both flows. In dedicated mode also handle address preparation, unavailability and conflicts as listed below. Never turn a failed address request into a second payment.
+
 **QR flow for wallets and bridges.** Request the address only when the user selects this method. While pending, display a preparation message and poll the original payment ID. Before showing a QR, check the order is unpaid and unexpired, `source.stellarPayin.mode` is `dedicated_address`, `proofVersion` is 2, `status` is `ready`, the G address is valid and the source memo is null. Display Stellar, USDC, the amount and expiry beside the QR. Hide the QR on expiry, settlement or conflicting instructions. A ready address is not proof of payment.
 
 A missing memo alone never identifies a dedicated order. Keep existing connected-wallet and Soroban contract-payment integrations on their original flow. Never change the mode of an existing order or reuse its address for another order.
@@ -118,7 +133,7 @@ Show the exact returned `source.amount`, the address and the countdown. Omit the
 | Observation | Wallet action |
 | --- | --- |
 | Create times out or returns HTTP 409 `orderIdConflict` | Recover with `GET /payments/order/{appId}/{orderId}` using the same app and order ID. Compare the original terms before resuming. A conflict may include the existing order under `data`. |
-| HTTP 409 `payinModeConflict` | Stop. The existing order uses another method. Never overwrite its payment instructions. |
+| HTTP 409 `payinModeConflict` or `stellarDedicatedAddressDestinationMismatch` | Stop. The existing order uses another method. Never overwrite its payment instructions. |
 | HTTP 400 `invalidStellarPayinMode` or `stellarPayinModeUnsupported` | Correct the request or choose an eligible flow before creating an order. |
 | HTTP 403 `stellarDedicatedAddressNotAllowed` | Check the app and key with ROZO. Do not fall back automatically. |
 | HTTP 503, including `stellarDedicatedAddressCapacity` or `stellarRouteUnavailable` | Hide payment instructions. Recover the original order first. Back off while unavailable. |
