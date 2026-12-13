@@ -22,6 +22,7 @@ Labels are defined in [Overview](../../start/overview.md#status-labels). Beta an
 | Native coins | ETH on Ethereum, Base or Arbitrum; BNB on BNB Chain; SOL on Solana; POL on Polygon | GA, when the invoice's quote lists the coin |
 | Bitcoin | BTC over Lightning, on [checkout.rozo.ai/btc](https://checkout.rozo.ai/btc) | GA |
 | Bitcoin on-chain | BTC on the Bitcoin network, to a one-time address, invoices from $10, on [checkout.rozo.ai/btc](https://checkout.rozo.ai/btc). See [On-chain Bitcoin (Beta)](btc-onchain.md) | Beta |
+| Litecoin, Dogecoin, Bitcoin Cash | LTC, DOGE or BCH, for OpenRouter invoices only, to a single-use deposit address, with your own refund address, $500 per order with the service fee. See [LTC, DOGE and BCH (Beta)](ltc-doge-bch.md) | Beta |
 | Zcash (transparent) | ZEC on Zcash, paid to a one-time transparent (t1) address on [checkout.rozo.ai/zec](https://checkout.rozo.ai/zec) only | Dedicated route |
 | TRON | USDT or TRX on TRON, on [checkout.rozo.ai/tron](https://checkout.rozo.ai/tron) | Dedicated route |
 | TON: USDT | USDT on TON, on [checkout.rozo.ai/ton](https://checkout.rozo.ai/ton) | Dedicated route |
@@ -39,6 +40,7 @@ Where each one works:
 | BTC on-chain (Beta) | Yes, when the invoice's quote lists it | No | No: points to [checkout.rozo.ai/btc-onchain](https://checkout.rozo.ai/btc-onchain) |
 | Stablecoins, including Arbitrum | Yes | Yes | Yes |
 | Native coins | Yes, when the invoice's quote lists the coin | Yes, when the invoice's quote lists the coin | Yes, when the invoice's quote lists the coin |
+| LTC, DOGE or BCH (Beta), OpenRouter only | Yes, when the invoice's quote lists the coin | No | Yes, when the invoice's quote lists the coin; `refundAddress` is required |
 | Transparent ZEC | [checkout.rozo.ai/zec](https://checkout.rozo.ai/zec) | Use the dedicated web page | Points to /zec |
 | Shielded ZEC (Beta) | Checkout home, when offered for the invoice | With an eligible quote, `--with zec --shielded` creates deposit instructions. The user pays from an external Zcash wallet. | Use Checkout or the CLI |
 | TRON: USDT or TRX | [checkout.rozo.ai/tron](https://checkout.rozo.ai/tron) | No | Yes, when `quote_invoice` reports TRON open for the invoice |
@@ -185,6 +187,7 @@ Paying x402 APIs from an agent? Top up a ROZO balance once with the coin you hol
 * **Order deadline.** Each deposit order has its own expiry, returned when the order is created (`expiresAt`). It is also bounded by the expiry of the Coinbase link itself. Send well before the earlier of the two: settlement usually completes in about 30 seconds after your payment confirms, but leave a few minutes of buffer, and the CLI shows the safe-send window (`order.expiry`) for each order. If the window has passed, create a new order instead of paying old deposit details.
 * **Transparent ZEC.** Paid on [checkout.rozo.ai/zec](https://checkout.rozo.ai/zec) to a one-time transparent (t1) deposit address; the deposit address is public on chain, so this is not a shielded or private checkout. The price is held for 30 minutes if your payment is detected in that window. The top-up starts after 1 confirmation when the amount is under $110, and after 2 from $110. A Zcash block takes about 75 seconds on average and sometimes longer, so there is no fixed arrival time. If a ZEC payment arrives late or short, do not send more; contact support with your transaction hash.
 * **On-chain BTC (Beta).** Sent on the Bitcoin network to a one-time address. The top-up starts after 1 to 3 confirmations depending on the amount, usually 10 to 60 minutes. The BTC amount includes the 1% service fee and a 1% exchange rate margin. If an on-chain payment arrives late or short, do not send more; contact support with your transaction ID. See [On-chain Bitcoin (Beta)](btc-onchain.md).
+* **LTC, DOGE and BCH (Beta).** Sent to a single-use deposit address, for OpenRouter invoices only, $500 per order with the service fee. Typical arrival: LTC about 15 minutes, DOGE about 10 minutes, BCH about 60 minutes. A refund address on the same network is required; coin that cannot be converted or is not used goes back to it. See [LTC, DOGE and BCH (Beta)](ltc-doge-bch.md).
 * **Refunds.** Crypto top-ups to OpenRouter are never refundable. That is OpenRouter's policy. Check the credit amount before you pay.
 * **Minimum.** OpenRouter sets its own minimum top-up; see [Pay OpenRouter with crypto](https://checkout.rozo.ai/blog/pay-openrouter-with-crypto).
 

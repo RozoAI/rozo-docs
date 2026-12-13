@@ -59,6 +59,7 @@
 * [Agentic Payments (MPP Router)](products/intent-based-payment-transfer/agentic-payments-mpprouter.md)
 * [ROZO Checkout](products/checkout/README.md)
   * [On-chain Bitcoin (Beta)](products/checkout/btc-onchain.md)
+  * [LTC, DOGE and BCH (Beta)](products/checkout/ltc-doge-bch.md)
   * [Bulk Purchases and Agents](products/checkout/bulk-and-agents.md)
   * [x402 Payer](products/checkout/x402-payer.md)
 * [Bridge](products/intent-based-bridge/README.md)
