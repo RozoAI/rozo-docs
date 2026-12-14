@@ -1,8 +1,8 @@
 # Stellar USDC without a source memo
 
-**Integration preview.** The new route mode is off by default. Contact ROZO to confirm activation for your Wallet app before offering it. Importing the example does not enable the feature.
+**Availability.** Dedicated-address pay-in is live on the [Bridge page](https://bridge.rozo.ai): choose **Pay to address / QR** when the source is Stellar USDC. For API apps it is opt-in per order and enabled per app by ROZO on request. It is not available to merchant-type apps. Contact ROZO to enable it for your app before offering it. Importing the example does not enable the feature. The existing memo flow is unchanged and remains the default.
 
-For **Pay to address**, a Bridge or third-party wallet can request a new Stellar G address for one fixed-amount order. ROZO prepares the XLM reserve and the official USDC trustline. A classic G wallet or a compatible Soroban C wallet can transfer Stellar USDC to that G address without a memo. The user does not need to fund the address with XLM.
+For **Pay to address**, a Bridge or third-party wallet can request a single-use Stellar G address for one fixed-amount order. The payer sends the exact amount once, with no memo. The address expires; never reuse it. ROZO prepares the XLM reserve and the official USDC trustline. A classic G wallet or a compatible Soroban C wallet can transfer Stellar USDC to that G address without a memo. The user does not need to fund the address with XLM. After the deposit is verified, the payout follows the ordinary flow and amount rules.
 
 For your existing connected-wallet or shared-address flow, omit `source.stellarPayinMode` and follow the returned instructions, including any source memo. Keep the two flows separate. A dedicated address cannot be reused for top-ups or rotated into a different payment method.
 
@@ -42,7 +42,7 @@ These partial responses belong to **separate orders**. Never migrate an existing
 }
 ```
 
-**Dedicated order after activation**. Until then, a pending order has no payable address.
+**Dedicated order once the address is ready**. Until then, a pending order has no payable address.
 
 ```json
 {
@@ -66,13 +66,13 @@ A missing memo alone never identifies a dedicated order. Keep existing connected
 
 ## Import into Apidog
 
-Download the [OpenAPI 3.0 file (collection version 0.2.0)](https://raw.githubusercontent.com/RozoAI/rozo-docs/33f10ee08a1d0ccedd8575cc8fd5aad168ce6bcd/docs/openapi-stellar-usdc-no-memo.yaml) and import it as an OpenAPI file into a private project. It contains create, read by payment ID and recover by order ID. Compare the ordinary Hub request (omit `stellarPayinMode`, use `memoOrderId` and copy the returned memo) with the dedicated request (set `stellarPayinMode`, use a different `orderId` and omit the source memo). Use a mock environment to explore the examples. The server in the file is the production URL. The placeholders are intentionally unusable. Do not run a live create request without activation and authorization.
+Download the [OpenAPI 3.0 file (collection version 0.3.0)](https://raw.githubusercontent.com/RozoAI/rozo-docs/main/docs/openapi-stellar-usdc-no-memo.yaml) and import it as an OpenAPI file into a private project. It contains create, read by payment ID and recover by order ID. Compare the ordinary Hub request (omit `stellarPayinMode`, use `memoOrderId` and copy the returned memo) with the dedicated request (set `stellarPayinMode`, use a different `orderId` and omit the source memo). Use a mock environment to explore the examples. The server in the file is the production URL. The placeholders are intentionally unusable. Do not run a live create request until ROZO has enabled your app.
 
 Use your backend to call `https://intentapiv4.rozo.ai/functions/v1/payment-api`. Set `Content-Type: application/json` and provide the Orders API key for the same app in `X-API-Key`. Keep the key out of browser code, mobile binaries and exported collections. See [API setup](first-request.md).
 
 ## Check the price before creating an order
 
-Use `POST /payments?dryrun=true` with the proposed payment details. A successful fee preview has `status: "dryrun"`, `id: null` and no source address. For dedicated Stellar previews, `stellarPayinPreview.quoteOnly` is true and `stellarPayinPreview.paymentInstructionsIssued` is false. When `stellarPayinPreview.requiresRouteV2` is true, the legacy dedicated flow cannot create this route. This includes Stellar USDC to Solana USDC. Confirm version 2 activation with ROZO before offering it. A false value does not grant access. A price does not confirm that your app has address access, sufficient liquidity or a reserved slot. Never show a QR from a preview.
+Use `POST /payments?dryrun=true` with the proposed payment details. A successful fee preview has `status: "dryrun"`, `id: null` and no source address. For a dedicated Stellar request, the response also has `stellarPayinPreview` with `quoteOnly` true and `paymentInstructionsIssued` false. Its other flags do not tell you whether your app is enabled. A price does not confirm that your app has address access, sufficient liquidity or a reserved slot. Never show a QR from a preview.
 
 For example, to quote 3,000 Stellar USDC to Solana USDC, use source chain `1500`, source amount `"3000.00"`, destination chain `900` and the intended Solana recipient. Read the current fee and destination amount from the response. A successful quote can still be followed by a rejected create. Keep the original payment method and show the error instead of automatically switching to a shared address.
 
@@ -152,7 +152,7 @@ Show the exact returned `source.amount`, the address and the countdown. Omit the
 | Create times out or returns HTTP 409 `orderIdConflict` | Recover with `GET /payments/order/{appId}/{orderId}` using the same app and order ID. Compare the original terms before resuming. A conflict may include the existing order under `data`. |
 | HTTP 409 `stellarDedicatedAddressDestinationMismatch` | Recover the original order by order ID. Verify its frozen destination and memo. Do not overwrite them or retry with a different recipient. |
 | HTTP 409 `payinModeConflict` | Stop. The existing order uses another method. Never overwrite its payment instructions. |
-| HTTP 400 `invalidStellarPayinMode` or `stellarPayinModeUnsupported` | Correct the request or choose an eligible flow before creating an order. |
+| HTTP 400 `invalidStellarPayinMode` or `stellarPayinModeUnsupported` | Correct the request or choose an eligible flow before creating an order. Merchant-type apps receive `stellarPayinModeUnsupported`. |
 | HTTP 403 `stellarDedicatedAddressNotAllowed` | Check the app and key with ROZO. Do not fall back automatically. |
 | HTTP 503, including `stellarDedicatedAddressCapacity` or `stellarRouteUnavailable` | Hide payment instructions. Recover the original order first. Back off while unavailable. |
 | `payment_payin_completed` or `payment_payout_started` | Show “Received, payout in progress”. A source transaction alone does not prove delivery. |

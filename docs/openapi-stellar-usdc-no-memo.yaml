@@ -1,15 +1,16 @@
 openapi: 3.0.3
 info:
   title: ROZO Bridge and Wallet | Stellar USDC without a source memo
-  version: 0.2.0
+  version: 0.3.0
   description: |
-    Dedicated mode is a preview for activated apps only, disabled by default.
+    Dedicated mode is opt-in per order and enabled per app by ROZO on request.
+    It is not available to merchant-type apps. The memo flow remains the default.
     The ordinary Hub example uses a separate order and requires its returned memo.
-    Import into a private Apidog project. Use mocks until authorized.
+    Import into a private Apidog project. Use mocks until ROZO has enabled your app.
     Never pay an example address. Use only a fresh, verified order.
 servers:
   - url: https://intentapiv4.rozo.ai/functions/v1/payment-api
-    description: Production. No sandbox or public activation is implied.
+    description: Production. No sandbox is provided. Enablement is per app.
 security:
   - OrdersKey: []
 paths:
@@ -259,7 +260,7 @@ components:
             $ref: '#/components/schemas/ErrorBody'
           examples:
             stellarDedicatedAddressNotAllowed:
-              summary: Check activation for this app. Never switch automatically.
+              summary: Check with ROZO that this app is enabled. Never switch automatically.
               value:
                 requestId: mock-stellarDedicatedAddressNotAllowed
                 error: {code: stellarDedicatedAddressNotAllowed}
