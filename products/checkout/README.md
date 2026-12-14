@@ -51,6 +51,8 @@ Where each one works:
 
 Celo payments are credited about 25 to 30 minutes after the payment is sent.
 
+Arc pay-ins have a capacity limit. When it is reached, new Arc orders pause until capacity frees up; use Base or another network meanwhile.
+
 A native coin is offered only when the total you pay, including the 1% service fee, is $3,500 or less (native ETH on Ethereum needs at least $1). The order is exact-out: send exactly the coin amount shown, before its price lock ends (about an hour).
 
 ## Supported services
