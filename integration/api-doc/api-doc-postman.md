@@ -2,7 +2,7 @@
 
 ## Overview
 
-For the opt-in Bridge and wallet preview, see [Stellar USDC without a source memo](stellar-usdc-no-memo.md) and its [standalone Apidog import](https://raw.githubusercontent.com/RozoAI/rozo-docs/d6860a862cb19d3761103c4b563fff0a814be3db/docs/openapi-stellar-usdc-no-memo.yaml).
+For opt-in dedicated-address Stellar USDC pay-in on Bridge and wallet apps, see [Stellar USDC without a source memo](stellar-usdc-no-memo.md) and its [standalone Apidog import](https://raw.githubusercontent.com/RozoAI/rozo-docs/main/docs/openapi-stellar-usdc-no-memo.yaml).
 
 **Latest version for merchants — Summary**
 
