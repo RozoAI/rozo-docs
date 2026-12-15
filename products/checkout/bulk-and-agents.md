@@ -129,7 +129,7 @@ USDT is not accepted on Base or Stellar. TRON and TON use dedicated web pages; t
 
 ## Fees
 
-ROZO charges a **1% service fee** on top of the merchant invoice amount, rounded up to the next cent. It applies to every invoice paid through ROZO Checkout, whichever merchant the link belongs to. The quote returns `original`, `serviceFee` and `callerPays` before anything is created, so an agent always knows the total before a user pays. The network fee for sending your coin goes to the blockchain, not to ROZO.
+ROZO charges a **1% service fee** on top of the merchant invoice amount, rounded up to the next cent. It applies to every invoice paid through ROZO Checkout, whichever merchant the link belongs to. Gift cards bought in Rozo chat are the exception: they carry no service fee. The quote returns `original`, `serviceFee` and `callerPays` before anything is created, so an agent always knows the total before a user pays. The network fee for sending your coin goes to the blockchain, not to ROZO.
 
 OpenRouter's own crypto fee is already inside the Coinbase link amount. Crypto top-ups to OpenRouter are never refundable; that is OpenRouter's policy.
 
