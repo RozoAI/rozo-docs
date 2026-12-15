@@ -69,13 +69,15 @@ Paste your OpenRouter Coinbase payment link into [Rozo chat](https://rozo.ai/cha
 
 ## Buying a gift card in chat
 
-Open [Rozo chat](https://rozo.ai/chat?beta=wallet) and enter a brand, country and amount, for example `GrabFood Thailand 50 THB`. The card shows the issuing country, available amounts and current price. Select **Change country** to see other regions for the brand. Netflix and Steam availability also depends on the country.
+Open [Rozo chat](https://rozo.ai/chat?beta=wallet) and enter a brand, country and amount, for example `GrabFood Thailand 50 THB`. The card shows the issuing country, available amounts and current price. Select **Change country** to see other regions for the brand. Netflix and Steam availability also depends on the country. OpenAI gift cards are for US accounts only and come in fixed amounts.
 
-Choose a payment asset offered on the quote, then select **Create order**. Each card has a maximum face value of 120 USD. The order limits are 10 per browser and 100 across the site per UTC day. An estimate cannot be used to create an order.
+Choose a payment asset offered on the quote, then select **Create order**. Each card has a maximum face value of 120 USD. The order limits are 10 per browser and 100 across the site per UTC day. An estimate cannot be used to create an order. Gift cards carry no ROZO service fee; your wallet still charges its own network fee.
 
 Check the network, asset, amount, recipient and deadline on the order. Phantom can open a wallet confirmation for eligible Solana orders. For Stellar USDC in [Rozo Wallet](https://agent-beta.rozo.ai), use **Confirm in Rozo Wallet**. Pay once and keep your order number.
 
 Guest buyers claim from the browser that created the order. Keep its cookies until you have revealed and saved the card. Closing a private window ends that session.
+
+Gift cards are in Beta. Check your account region and currency before paying: delivered cards are non-refundable. If a code is missing or does not work, contact us on [Discord](https://discord.com/invite/EfWejgTbuU) or ask the ROZO agent in [Rozo chat](https://rozo.ai/chat). Never share your code.
 
 ## Four ways to use it
 
