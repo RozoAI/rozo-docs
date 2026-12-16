@@ -1,14 +1,97 @@
 ---
 icon: swatchbook
 description: >-
-  ROZO's design system — monochrome, infrastructure-grade, built for stablecoin
-  payments. Light theme only; no brand color by design. Design tokens plus the
-  rules for using them.
+  Copy the ROZO master design prompt for your next project, then explore the
+  visual rules, components and patterns for payment interfaces.
 ---
 
 # Design System
 
 > **Version:** `alpha`. Tokens may change without notice during alpha. Hex values are sRGB.
+
+## Master design prompt
+
+Copy the entire block into your design tool and replace the last line with your brief. Include the audience, desired outcome and format if you know them. For example, “Design a mobile checkout where a first-time buyer can verify the total and network before paying in USDC.”
+
+```text
+Design for ROZO. Deliver the requested artifact in the requested format.
+Use this brief even if you cannot open links. When available, follow the
+current specifications at https://docs.rozo.ai/company/media-kit/design-system
+and use official assets from https://docs.rozo.ai/company/media-kit.
+Preserve the logo's proportions and colors. Label missing assets as
+placeholders. Never invent logos, endorsements, metrics or capabilities.
+
+Start with the audience, their goal and the decision they need to make.
+Put the information needed for that decision first. Remove unnecessary
+steps. Reveal advanced options on demand. Give each interactive view
+one clear primary action when an action is needed.
+
+Choose the layout that fits the task.
+* Landing page: show what the product does, evidence and a next step.
+* Checkout: show amount, asset, network, fees and total before payment.
+  Distinguish submission, receipt, confirmation and final settlement.
+  Prevent duplicate submissions. Never imply settlement without evidence.
+* Dashboard: align comparable data and surface exceptions and filters.
+* Marketplace: lead with search, availability, total price and comparison.
+* Developer docs: provide a short path to a working example.
+* Mobile app: keep navigation predictable and key actions within reach.
+* Slides: make one point per slide and support it with evidence.
+* Social or print: use one focal point and a message legible at final size.
+For other formats, choose a structure that suits the medium.
+
+Keep the visual language calm and precise. Use a light theme, white
+background, #0A0A0A text and primary actions, #525252 secondary text,
+#FAFAFA page chrome, #FCFCFC cards, #F5F5F5 quiet fills and #E5E5E5
+hairlines. Pair status text with restrained green #15803D for settled,
+amber #A16207 for action required or red #B91C1C for failure or danger.
+Avoid decorative color, gradients, glass, glow, 3D effects and emoji.
+
+Use Inter with system CJK fallbacks. Use JetBrains Mono for code,
+addresses and hashes, and tabular figures for comparable numbers.
+Desktop type in px: display 64, headings 48/32/24/20, body 16,
+small 14, caption 12. Scale headings down on narrow screens.
+Use spacing of 4, 8, 12, 16, 24, 32, 48 or 64px. For wide web pages
+use 12 columns, 24px gutters and a 1120 to 1200px content limit.
+Keep forms narrow. Prefer aligned rows and dividers to nested cards.
+Use 40px controls with 6px corners, 12 to 16px card corners and
+16 to 20px outline icons. Keep cards flat. Avoid automatic hero
+sections, decorative badges and arbitrary grids of feature cards.
+
+Use sentence case, concrete actions and short factual copy. Label
+sample data. Preserve significant amounts and currency units.
+Explain failures and give a safe next step.
+
+For interactive work, cover applicable loading, empty, pending,
+success, error, expired, offline, disabled, hover and focus states.
+Preserve recoverable input. Support keyboard use, a 2px black focus ring with a 2px white gap and
+reduced motion. Aim for WCAG 2.2 AA and 44px touch targets.
+Use 120ms hover, 180ms state changes and 260ms layered transitions.
+Reuse existing components and preserve working behavior.
+
+Before delivery, check hierarchy, accuracy, brand consistency and
+the shortest safe path to completion. For web UI check 375, 768 and
+1440px widths, long translations, large amounts and long identifiers.
+For static work check readability at the final size. Fix issues and
+state what you could not verify. Deliver the artifact itself.
+
+Task: [Replace this line with your design request.]
+```
+
+## From brief to layout
+
+Start with the question someone needs answered. In a deal list, show the total price and availability in the same position for every offer. In checkout, put the amount and network beside the action. In a receipt, lead with the verified status and provide a transaction reference. A receipt may need no primary button.
+
+Use the [Media Kit](README.md) for artwork. Keep the original aspect ratio and leave clear space around the mark. For slides and social graphics, check the exported image at its intended viewing size.
+
+### Responsive and accessible interfaces
+
+On narrow screens, stack related fields in reading order. Keep totals and units together. Below `md`, allow horizontal scrolling within tables. Use expandable rows only for secondary details that people do not need to compare. In detail views, wrap long identifiers without pushing actions off screen.
+
+Aim for WCAG 2.2 AA. Check keyboard order, visible focus, accessible labels and contrast. Give touch controls a target of at least 44 by 44 CSS pixels where possible by extending the hit area around a compact control. Do not rely on a pale divider alone to identify a field.
+
+### Payment states
+
+Show only states the payment provider can verify. While a payment is pending, explain what happens next and offer a status check. If the connection drops after submission, check the existing payment before offering another attempt. For expired quotes, show the new terms for review before proceeding.
 
 ## Overview
 
@@ -125,7 +208,7 @@ Radii stay tight and consistent within a view: `6px` for everyday controls (butt
 
 The component tokens give ready-to-use values drawn from this theme.
 
-- **Primary button**: solid `#0a0a0a` fill, white label, 6px radius, 40px tall — the single most important action on a view. Hover darkens to `#262626`.
+- **Primary button**: solid `#0a0a0a` fill, white label, 6px radius, 40px tall — the single most important action on a view. Hover changes to `#262626`.
 - **Secondary button**: white fill, `#e5e5e5` border, gains a `#0a0a0a` border on hover.
 - **Ghost button**: transparent, tints with `muted` on hover, for low-emphasis actions.
 - **Destructive button**: solid `#b91c1c` fill, white text, for hard/destructive actions.
@@ -225,14 +308,14 @@ The voice is declarative, technical, and quiet. ROZO does not sell; it states. C
 - **Sentence case** for everything — buttons, headings, menu items, titles. ("Create invoice," not "Create Invoice.") Product names and acronyms keep canonical case: ROZO, USDC, EVM, SDK, POS. Short status chips may use Title Case ("Settled", "Pending").
 - Name actions with a verb and a noun (`Send payment`, `Delete member`), never `Confirm`, `OK`, or a bare verb.
 - Write errors as what happened plus where: `Transfer failed. Insufficient gas on Base.`
-- Status reads as fact, not celebration: `Settled · $48.20 USDC`, never "🎉 Payment successful!".
+- Status reads as fact, not celebration: `Settled · 48.20 USDC`, never "🎉 Payment successful!".
 - Empty states point to the first action: `Connect a wallet to continue.`
 - In-progress states use the present participle with an ellipsis: `Settling…`, `Routing…`.
 - Prefer the vocabulary of rails: **settle, route, intent, rail, chain, net, clear**. Avoid **seamless, revolutionary, next-gen, empower, unleash**, and crypto slang (`gm`, `wagmi`, `ape in`).
 - Use numerals (`3 chains`), the en dash for ranges (`5–8 sec`), ISO currency codes (USDC, USDT). No `please`, no marketing superlatives.
 - **No emoji.** Anywhere. No exclamation points except in destructive confirmations ("This cannot be undone.").
 
-**Formatting.** Amounts: `$48.20 USDC` (two decimals, ISO code after, space before). Addresses: truncate as first-6 + last-4 (`0x49CD…eEe0`). Dates: ISO-like `2026-06-21` or `Jun 21, 2026`; times in 24h with timezone. Percentages: one decimal (`9.8% APY`).
+**Formatting.** Show amounts with the asset code, e.g. `48.20 USDC`. Preserve meaningful precision, especially for fees such as `0.0001 USDC`. Addresses in compact lists: truncate as first-6 + last-4 (`0x49CD…eEe0`). Dates: ISO-like `2026-06-21` or `Jun 21, 2026`; times in 24h with timezone. Percentages: one decimal (`9.8% APY`).
 
 ## Do's and don'ts
 

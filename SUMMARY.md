@@ -86,7 +86,6 @@
 ## COMPANY <a href="#company" id="company"></a>
 
 * [Media Kit](contact/media-kit/README.md)
-  * [Design Prompt](contact/media-kit/design-prompt.md)
   * [Design System](contact/media-kit/design-system.md)
 * [Contact us](contact/contact-us/README.md)
   * [Discord](https://discord.com/invite/EfWejgTbuU)
