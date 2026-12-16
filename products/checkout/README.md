@@ -23,6 +23,7 @@ Labels are defined in [Overview](../../start/overview.md#status-labels). Beta an
 | Bitcoin | BTC over Lightning, on [checkout.rozo.ai/btc](https://checkout.rozo.ai/btc) | GA |
 | Bitcoin on-chain | BTC on the Bitcoin network, to a one-time address, invoices from $10, on [checkout.rozo.ai/btc](https://checkout.rozo.ai/btc). See [On-chain Bitcoin (Beta)](btc-onchain.md) | Beta |
 | Litecoin, Dogecoin, Bitcoin Cash | LTC, DOGE or BCH, for OpenRouter invoices only, to a single-use deposit address, with your own refund address, $500 per order with the service fee. See [LTC, DOGE and BCH (Beta)](ltc-doge-bch.md) | Beta |
+| Stellar lumens | XLM on Stellar, in [Rozo chat](https://rozo.ai/chat?beta=wallet) only, for OpenRouter bills and gift cards. The memo on the order is required. Up to $500 per order, with a shared daily limit | Beta |
 | Zcash (transparent) | ZEC on Zcash, paid to a one-time transparent (t1) address on [checkout.rozo.ai/zec](https://checkout.rozo.ai/zec) only | Dedicated route |
 | TRON | USDT or TRX on TRON, on [checkout.rozo.ai/tron](https://checkout.rozo.ai/tron) | Dedicated route |
 | TON: USDT | USDT on TON, on [checkout.rozo.ai/ton](https://checkout.rozo.ai/ton) | Dedicated route |
@@ -41,6 +42,7 @@ Where each one works:
 | Stablecoins, including Arbitrum | Yes | Yes | Yes |
 | Native coins | Yes, when the invoice's quote lists the coin | Yes, when the invoice's quote lists the coin | Yes, when the invoice's quote lists the coin |
 | LTC, DOGE or BCH (Beta), OpenRouter only | Yes, when the invoice's quote lists the coin | No | Yes, when the invoice's quote lists the coin; `refundAddress` is required |
+| XLM (Beta) | [Rozo chat](https://rozo.ai/chat?beta=wallet) only | No | No: points to Rozo chat |
 | Transparent ZEC | [checkout.rozo.ai/zec](https://checkout.rozo.ai/zec) | Use the dedicated web page | Points to /zec |
 | Shielded ZEC (Beta) | Checkout home, when offered for the invoice | With an eligible quote, `--with zec --shielded` creates deposit instructions. The user pays from an external Zcash wallet. | Use Checkout or the CLI |
 | TRON: USDT or TRX | [checkout.rozo.ai/tron](https://checkout.rozo.ai/tron) | No | Yes, when `quote_invoice` reports TRON open for the invoice |
@@ -66,6 +68,10 @@ The MCP server reads `services.json` live (with a bundled snapshot as a fallback
 ## Paying an OpenRouter order in chat
 
 Paste your OpenRouter Coinbase payment link into [Rozo chat](https://rozo.ai/chat?beta=wallet) and choose an available Solana asset. On the order card, select **Connect Wallet**, choose Phantom and review the payment in Phantom. If you already connected Phantom, use **Confirm in Phantom**. Check the asset, amount and recipient before approving. The invoice payment page remains available from the order card.
+
+### Paying with XLM in chat (Beta)
+
+Rozo chat accepts XLM on Stellar for OpenRouter bills and gift cards. Choose XLM on Stellar, then send the exact amount to the address on the order before its deadline, in one payment. **The memo is required:** enter it as a text memo, exactly as shown. Orders are up to $500 and share a daily limit. When the limit is reached, no order is opened; choose another coin or try again later.
 
 ## Buying a gift card in chat
 

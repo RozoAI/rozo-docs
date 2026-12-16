@@ -24,6 +24,7 @@ Using Phantom on Solana? Check the token on your order. [Phantom CASH](../integr
 | <img src="../.gitbook/assets/currencies/polygon.png" alt="" data-size="line"> POL | Polygon | Merchant API Beta by invitation. Checkout when offered on the invoice. |
 | <img src="../.gitbook/assets/currencies/btc.png" alt="" data-size="line"> BTC | Bitcoin Lightning, Bitcoin mainnet | Checkout issues a Lightning invoice or, for eligible on-chain invoices (Beta), a one-time Bitcoin address. Choose the matching network. Both are offered on [checkout.rozo.ai/btc](https://checkout.rozo.ai/btc). |
 | <img src="../.gitbook/assets/currencies/zcash.png" alt="" data-size="line"> ZEC | Zcash | The [Zcash checkout](https://checkout.rozo.ai/zec) offers transparent ZEC. For an eligible invoice, the Checkout home page and the Checkout CLI also offer shielded ZEC (Beta). The CLI creates deposit instructions for your external Zcash wallet. |
+| XLM | Stellar | Beta. [Rozo chat](https://rozo.ai/chat?beta=wallet) only, for OpenRouter bills and gift cards. A memo is required. Up to $500 per order, with a daily limit. |
 | <img src="../.gitbook/assets/currencies/tron.png" alt="" data-size="line"> TRX | TRON | Dedicated TRON Checkout route. |
 | <img src="../.gitbook/assets/currencies/ton.svg" alt="" data-size="line"> Gram (TON, Toncoin) | TON | Dedicated web Checkout route (Beta), when the page offers Gram. |
 
