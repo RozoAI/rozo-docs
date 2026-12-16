@@ -25,8 +25,8 @@ Labels are defined in [Overview](../../start/overview.md#status-labels). Beta an
 | Litecoin, Dogecoin, Bitcoin Cash | LTC, DOGE or BCH, for OpenRouter invoices only, to a single-use deposit address, with your own refund address, $500 per order with the service fee. See [LTC, DOGE and BCH (Beta)](ltc-doge-bch.md) | Beta |
 | Stellar lumens | XLM on Stellar, in [Rozo chat](https://rozo.ai/chat?beta=wallet) only, for OpenRouter bills and gift cards. The memo on the order is required. Up to $500 per order, with a shared daily limit | Beta |
 | Zcash (transparent) | ZEC on Zcash, paid to a one-time transparent (t1) address on [checkout.rozo.ai/zec](https://checkout.rozo.ai/zec) only | Dedicated route |
-| TRON | USDT or TRX on TRON, on [checkout.rozo.ai/tron](https://checkout.rozo.ai/tron) | Dedicated route |
-| TON: USDT | USDT on TON, on [checkout.rozo.ai/ton](https://checkout.rozo.ai/ton) | Dedicated route |
+| TRON | USDT or TRX on TRON, on [checkout.rozo.ai/tron](https://checkout.rozo.ai/tron), or for gift cards in [Rozo chat](https://rozo.ai/chat) | Dedicated route |
+| TON: USDT | USDT on TON, on [checkout.rozo.ai/ton](https://checkout.rozo.ai/ton), or for gift cards in [Rozo chat](https://rozo.ai/chat) | Dedicated route |
 | TON: Gram | Gram (TON, Toncoin), the network's own coin, on [checkout.rozo.ai/ton](https://checkout.rozo.ai/ton) only when the page shows the Gram option | Beta, dedicated route |
 | Arc | USDC on Arc, on [checkout.rozo.ai/arc](https://checkout.rozo.ai/arc) only | Dedicated route |
 | Celo | USDT or USDC on Celo, on [checkout.rozo.ai/celo](https://checkout.rozo.ai/celo) only | Beta, dedicated route |
