@@ -1,6 +1,12 @@
 # Stellar USDC without a source memo
 
-**Availability.** Dedicated-address pay-in is live on the [Bridge page](https://bridge.rozo.ai): choose **Pay to address / QR** when the source is Stellar USDC. For API apps it is opt-in per order and enabled per app by ROZO on request. It is not available to merchant-type apps. Contact ROZO to enable it for your app before offering it. Importing the example does not enable the feature. The existing memo flow is unchanged and remains the default.
+**Availability.** Memo-free pay-in is available through approved entry points, and limits apply:
+
+* **[Bridge page](https://bridge.rozo.ai)**: choose **Pay to address / QR** when the source is Stellar USDC.
+* **[Rozo chat](https://rozo.ai/chat)**: when you pay a supported bill with Stellar USDC, the order card normally shows a single-use address with no memo. Follow the card. If it shows a memo, that order uses a shared address and you must enter the memo exactly.
+* **API apps**: opt-in per order and enabled per app by ROZO on request. It is not available to merchant-type apps. Contact ROZO to enable it for your app before offering it. Importing the example does not enable the feature.
+
+If a memo-free address is not available, chat can give you a shared address with a memo instead. The API returns an error and never switches by itself. Orders created through the ROZO Checkout MCP server still require the memo. The existing memo flow is unchanged and remains the default for API orders.
 
 For **Pay to address**, a Bridge or third-party wallet can request a single-use Stellar G address for one fixed-amount order. The payer sends the exact amount once, with no memo. The address expires; never reuse it. ROZO prepares the XLM reserve and the official USDC trustline. A classic G wallet or a compatible Soroban C wallet can transfer Stellar USDC to that G address without a memo. The user does not need to fund the address with XLM. After the deposit is verified, the payout follows the ordinary flow and amount rules.
 
