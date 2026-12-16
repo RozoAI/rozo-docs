@@ -4,6 +4,8 @@ icon: images
 
 # Media Kit
 
+[Copy the master design prompt](design-system.md#master-design-prompt) or [browse the design system](design-system.md).
+
 ### About
 
 ROZO : Visa for stablecoins

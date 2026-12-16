@@ -45,7 +45,8 @@ redirects:
   products/pos-merchant-app: products/mobile-app/pos-merchant-app.md
   contact/contracts-and-audits: contact/contracts-and-audits.md
   contact/media-kit: contact/media-kit/README.md
-  contact/media-kit/design-prompt: contact/media-kit/design-prompt.md
+  company/media-kit/design-prompt: contact/media-kit/design-system.md
+  contact/media-kit/design-prompt: contact/media-kit/design-system.md
   contact/media-kit/design-system: contact/media-kit/design-system.md
   contact/contact-us: contact/contact-us/README.md
   contact/terms-of-service: contact/contact-us/terms-of-service.md
