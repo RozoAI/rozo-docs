@@ -73,6 +73,19 @@ Paste your OpenRouter Coinbase payment link into [Rozo chat](https://rozo.ai/cha
 
 Rozo chat accepts XLM on Stellar for OpenRouter bills and gift cards. Choose XLM on Stellar, then send the exact amount to the address on the order before its deadline, in one payment. **The memo is required:** enter it as a text memo, exactly as shown. Orders are up to $500 and share a daily limit. When the limit is reached, no order is opened; choose another coin or try again later.
 
+## Paying an address or a payment QR code in chat
+
+Use this when you have a recipient address instead of a merchant payment link. Open the chat on [rozo.ai](https://rozo.ai/chat) or [checkout.rozo.ai](https://checkout.rozo.ai), or the Telegram bot [@rozoaibot](https://t.me/rozoaibot), and send the address, the network and the amount in one message, for example `Pay 5 USDC on Base to` followed by the address. You can also send the payment code itself: on the web, mention that you want to scan a QR code and pick the picture, or paste the picture into the message box; on Telegram, send the photo.
+
+The recipient gets exactly the USDC amount you name, on Base, Ethereum, Arbitrum, BNB Chain, Polygon, HyperEVM, Solana or Stellar. You pay with USDC on any of these networks, or with USDT on Solana, Ethereum, Arbitrum, BNB Chain or Polygon. The amount can be from 0.01 to 10,000 USDC.
+
+Before anything is paid, the chat shows what you pay, what the recipient gets, the full address, the network and the fee. The quote can be confirmed for 5 minutes. Check the address, then confirm and pay from your own wallet on the payment page.
+
+* Supported codes: an EIP-681 USDC transfer, a Solana Pay USDC transfer, a Stellar SEP-7 payment, or a plain address. The chat asks for the network when the code does not name one.
+* Not supported: Binance Pay, BitPay and WalletConnect codes, other contract calls, and recipients who need a coin other than USDC.
+* A Stellar recipient must already have a USDC trustline.
+* Transfers on a blockchain cannot be reversed. Do not pay twice: ask the chat for the payment status instead.
+
 ## Buying a gift card in chat
 
 Open [Rozo chat](https://rozo.ai/chat?beta=wallet) and enter a brand, country and amount, for example `GrabFood Thailand 50 THB`. The card shows the issuing country, available amounts and current price. Select **Change country** to see other regions for the brand. Netflix and Steam availability also depends on the country. OpenAI gift cards are for US accounts only and come in fixed amounts.
