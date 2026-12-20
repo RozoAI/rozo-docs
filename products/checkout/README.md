@@ -25,6 +25,7 @@ Labels are defined in [Overview](../../start/overview.md#status-labels). Beta an
 | Litecoin, Dogecoin, Bitcoin Cash | LTC, DOGE or BCH, for OpenRouter invoices only, to a single-use deposit address, with your own refund address, $500 per order with the service fee. See [LTC, DOGE and BCH (Beta)](ltc-doge-bch.md) | Beta |
 | Stellar lumens | XLM on Stellar, in [Rozo chat](https://rozo.ai/chat?beta=wallet) only, for OpenRouter bills and gift cards. The memo on the order is required. Up to $500 per order, with a shared daily limit | Beta |
 | Zcash (transparent) | ZEC on Zcash, paid to a one-time transparent (t1) address on [checkout.rozo.ai/zec](https://checkout.rozo.ai/zec) only | Dedicated route |
+| Zcash (shielded) | ZEC from a shielded balance, when offered by Checkout or the CLI. Pay from an external wallet. | Beta |
 | TRON | USDT or TRX on TRON, on [checkout.rozo.ai/tron](https://checkout.rozo.ai/tron) | Dedicated route |
 | TON: USDT | USDT on TON, on [checkout.rozo.ai/ton](https://checkout.rozo.ai/ton) | Dedicated route |
 | TON: Gram | Gram (TON, Toncoin), the network's own coin, on [checkout.rozo.ai/ton](https://checkout.rozo.ai/ton) only when the page shows the Gram option | Beta, dedicated route |
@@ -211,7 +212,7 @@ Paying x402 APIs from an agent? Top up a ROZO balance once with the coin you hol
 * **Transparent ZEC.** Paid on [checkout.rozo.ai/zec](https://checkout.rozo.ai/zec) to a one-time transparent (t1) deposit address; the deposit address is public on chain, so this is not a shielded or private checkout. The price is held for 30 minutes if your payment is detected in that window. The top-up starts after 1 confirmation when the amount is under $110, and after 2 from $110. A Zcash block takes about 75 seconds on average and sometimes longer, so there is no fixed arrival time. If a ZEC payment arrives late or short, do not send more; contact support with your transaction hash.
 * **On-chain BTC (Beta).** Sent on the Bitcoin network to a one-time address. The top-up starts after 1 to 3 confirmations depending on the amount, usually 10 to 60 minutes. The BTC amount includes the 1% service fee and a 1% exchange rate margin. If an on-chain payment arrives late or short, do not send more; contact support with your transaction ID. See [On-chain Bitcoin (Beta)](btc-onchain.md).
 * **LTC, DOGE and BCH (Beta).** Sent to a single-use deposit address, for OpenRouter invoices only, $500 per order with the service fee. Typical arrival: LTC about 15 minutes, DOGE about 10 minutes, BCH about 60 minutes. A refund address on the same network is required; coin that cannot be converted or is not used goes back to it. See [LTC, DOGE and BCH (Beta)](ltc-doge-bch.md).
-* **Refunds.** Crypto top-ups to OpenRouter are never refundable. That is OpenRouter's policy. Check the credit amount before you pay.
+* **Refunds.** For OpenRouter credit refunds, see [OpenRouter’s FAQ](https://openrouter.ai/docs/faq).
 * **Minimum.** OpenRouter sets its own minimum top-up; see [Pay OpenRouter with crypto](https://checkout.rozo.ai/blog/pay-openrouter-with-crypto).
 
 ## Paid but credits did not arrive

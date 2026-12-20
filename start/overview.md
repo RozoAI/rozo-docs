@@ -52,7 +52,7 @@ Beta, invite-only and dedicated routes may differ from GA routes in fees, limits
 * **Wrong amount (underpaid or overpaid).** Contact support instead of sending another payment. A payment that arrived short of the amount due is usually recoverable through support. For API orders, an underpaid or failed payment is reported as `payment_bounced` with a `bounceCode` and a refund status; see [Webhook](../integration/api-doc/api-for-advanced-used/webhook.md).
 * **Wrong network, wrong address or wrong token.** A payment sent on a network, to an address or in a token the order does not accept may not be recoverable. Assets Rozo does not support may be lost.
 * **Expired order.** Each order has its own deadline. After it passes, create a new order; do not pay old deposit details. If a payment arrived after the deadline, contact support with the transaction hash.
-* **Merchant refunds.** Refunds of what you bought follow the merchant's own policy. For example, crypto top-ups to OpenRouter are not refundable. Rozo cannot reverse a merchant credit.
+* **Merchant refunds.** Refunds of what you bought follow the merchant's own policy. For OpenRouter credits, see [OpenRouter’s FAQ](https://openrouter.ai/docs/faq).
 * **Compliance.** Rozo may not be used for transactions involving sanctioned entities or prohibited jurisdictions ([Terms of Service](../contact/contact-us/terms-of-service.md)). Rozo can refuse an order that involves an address on its risk blocklist.
 
 ## Common questions
