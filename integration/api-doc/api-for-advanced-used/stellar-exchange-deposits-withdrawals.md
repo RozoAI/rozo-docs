@@ -141,7 +141,7 @@ Rules:
 | `source` | Stellar (`1500`) USDC, `senderAddress` is your `C` |
 | `destination.receiverAddress` | The exchange's Stellar deposit address (`G...`). Copy it from the exchange deposit page, never from wallet history |
 | `destination.receiverMemo` | Exactly what the exchange shows. Required. Text memo, at most 28 bytes UTF-8 |
-| `destination.memoType` | Optional. Only `text` is supported in Beta. If your exchange shows "Memo ID", contact us before sending |
+| `destination.memoType` | Optional. Use `text` for the flow in this guide. If your exchange requires a Memo ID, contact us before sending |
 | Fee | Fixed 0.1 USDC per withdrawal during Beta, taken from the amount. Shown in `feeBreakdown` on the order |
 
 Pay the order from your `C` as described in [Stellar Smart Account Payments](stellar-contract-payments.md). Then poll:
@@ -166,6 +166,6 @@ Your `C` cannot attach a memo to anything it sends (Soroban transactions have no
 ## Beta limitations
 
 - Enabled per `appId`; destinations and amounts may be capped.
-- Text memo only. Memo ID is not supported yet.
+- This guide covers text memos. If the exchange specifies a Memo ID, do not send it as text, even if it contains only digits. Confirm support for your destination with ROZO before sending.
 - USDC only.
 - No fee refund for a withdrawal the exchange refuses to credit because of a wrong memo. Double check the memo before you pay.

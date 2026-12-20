@@ -26,117 +26,24 @@ We're here to help! Reach out to us through any of the following channels:
 
 #### 1. Registration
 
-**Step 1: Download the App**
+Install [ROZO Wallet for iOS or Android](README.md). On the welcome screen:
 
-* Download Rozo from the App Store
-* Open the app on your device
+* **New wallet:** choose **Create Wallet** and follow the device prompts to create a passkey.
+* **Existing wallet:** choose **Login with Passkey** and select the passkey for your existing wallet. Creating another wallet will not restore your balance.
 
-**Step 2: Sign in with Privy**
-
-* Tap "Sign In" on the welcome screen
-* Enter your email to receive a one-time passcode (OTP)
-* Enter the 6-digit OTP to verify your email
-
-**Step 3: Create or Connect Your Wallet**
-
-* After verifying, Rozo will provision a secure embedded wallet via Privy automatically
-* Optionally, connect an external wallet (e.g., using WalletConnect) if you prefer
-
-| Welcome                                              | Enter Email                                              | Enter OTP                                              |
-| ---------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------ |
-| ![Welcome](../../.gitbook/assets/registration-1.PNG) | ![Enter Email](../../.gitbook/assets/registration-2.PNG) | ![Enter OTP](../../.gitbook/assets/registration-3.PNG) |
-
-***
+Use your device's authentication prompt. Never send a recovery code or passkey to support.
 
 #### 2. Depositing Funds
 
-**Step 1: Navigate to Balance**
-
-* Open the app and tap "Balance" on the home screen
-* Select the asset you want to deposit
-
-**Step 2: Tap Receive**
-
-* Tap the "Receive" button for the selected asset
-
-**Step 3: Enter Deposit Amount**
-
-* Input the amount you intend to deposit
-* Review any displayed minimums or limits
-
-**Step 4: Scan QR or Use Payment Link**
-
-* Scan the displayed QR code with your external wallet
-* Or tap/copy the "Payment" link to open in a compatible wallet
-
-**Step 5: Choose Deposit Method**
-
-* Select your preferred method (e.g., on-chain transfer, supported rails)
-* Follow the prompts in your wallet to complete the payment
-
-**Confirmation**
-
-* You'll receive a notification when funds arrive
-* Check your updated balance in the wallet section
-
-| Balance                                         | Enter Amount                                         | QR / Payment Link                                          | Choose Method                                         |
-| ----------------------------------------------- | ---------------------------------------------------- | ---------------------------------------------------------- | ----------------------------------------------------- |
-| ![Balance](../../.gitbook/assets/deposit-1.PNG) | ![Enter Amount](../../.gitbook/assets/deposit-2.PNG) | ![QR or Payment Link](../../.gitbook/assets/deposit-3.PNG) | ![Choose Method](../../.gitbook/assets/deposit-4.PNG) |
-
-**Important Notes:**
-
-* Always double-check the network before sending
-* Minimum deposit amounts may apply
-* Network fees are paid separately from your deposit amount
-
-***
+For a USDC deposit, open **Deposit** and choose the network you are sending from. For example, if your USDC is on Base, choose Base. Check the amount, network, fees and any expiry before sending. Follow the instructions for that deposit and check your activity for confirmation.
 
 #### 3. Withdrawing Funds
 
-**Step 1: Open Balance**
-
-* Go to the "Balance" page in the app
-
-**Step 2: Tap Withdraw**
-
-* Tap the "Withdraw" button for the asset you want to send out
-
-**Step 3: Enter Withdrawal Details**
-
-* Input the destination wallet address
-* Enter the amount to withdraw
-* Confirm to submit the withdrawal
-
-| Balance                                          | Withdraw Modal                                    |
-| ------------------------------------------------ | ------------------------------------------------- |
-| ![Balance](../../.gitbook/assets/withdraw-1.PNG) | ![Withdraw](../../.gitbook/assets/withdraw-2.PNG) |
-
-**Security Tips:**
-
-* Always verify the destination address
-* Start with a small test transaction for new addresses
-* Ensure the destination address supports the Base network before sending
-
-***
+Open the wallet’s send or withdrawal screen. Choose an available asset and destination network. Check that the receiving wallet accepts that asset on that network. If an exchange requires a memo, only proceed when the selected flow supports it and you can enter it exactly. Review the recipient, amount and fees before approving with your passkey.
 
 #### 4. Making Payments
 
-**Step 1: Initiate Payment**
-
-* Tap "Pay" or scan a merchant QR code
-* Enter the payment amount
-
-**Step 2: Select Payment Method**
-
-* Choose which stablecoin to use
-* The app automatically finds the best route
-* Review the exchange rate and fees
-
-**Step 3: Confirm Transaction**
-
-* Review payment details
-* Tap "Confirm Payment"
-* Transaction completes in seconds
+From the wallet home screen, scan a supported crypto payment QR code. Review the merchant, amount, currency and any fees in the payment request. Approve with your passkey only if the details match. If the status is unclear, check your activity before trying again.
 
 ***
 
@@ -144,52 +51,27 @@ We're here to help! Reach out to us through any of the following channels:
 
 ### 1. What is the Rozo App?
 
-Rozo is a stablecoin wallet and payment app that makes it easy to self manage your assets. With Rozo, you can seamlessly manage multiple stablecoins across different blockchains without worrying about complex technical details.
+ROZO Wallet is a self-custodial wallet built on Stellar smart accounts.
 
 ### 2. How do I register for a Rozo account?
 
-Getting started is quick with Privy (Email + OTP only):
-
-* Download the app from the App Store
-* Tap "Continue", enter your email, and request a one-time passcode (OTP)
-* Enter the 6-digit OTP to verify your email
-* Your secure embedded wallet is created automatically via Privy
-* Optionally connect an external wallet and enable biometric lock
-
-Takes about 1–2 minutes.
+Choose **Create Wallet** and set up a passkey. If you already have a wallet, choose **Login with Passkey** instead.
 
 ### 3. What stablecoins can I use?
 
-Rozo currently supports popular stablecoins including:
-
-* USDC (USD Coin).
-* Additional tokens coming soon
-
-You can deposit these on multiple networks including Base and Stellar
+ROZO Wallet supports USDC. Check the asset selector for the action you want to take. A currency shown in your balance may not be available for every deposit or withdrawal network.
 
 ### 4. How long does a deposit take?
 
-Deposit times vary by network:
-
-* **Fast networks** (Base, Stellar): 2-5 seconds
-
-You'll receive a notification as soon as your deposit is confirmed.
+Timing depends on the source network and route. Check your activity for confirmation. If a transfer is missing, contact support with the transaction hash and network.
 
 ### 5. Are there any fees for deposits?
 
-Rozo does not charge fees for deposits. However, you'll need to pay the blockchain network fee (gas fee) when sending from your external wallet. These fees vary by network and are paid to blockchain validators, not to Rozo.
+Review the fees shown for your deposit. The sending wallet or exchange may also charge a network or withdrawal fee.
 
 ### 6. How do I withdraw funds from my Rozo wallet?
 
-To withdraw:
-
-1. Tap "Withdraw" in the app
-2. Select the asset and network
-3. Enter the destination address and amount
-4. Review and confirm the transaction
-5. Complete 2FA verification if enabled
-
-Withdrawals typically process within 2-5 seconds. ncel" if the option is available.
+Use the send or withdrawal screen and check the destination network, asset, recipient and any required memo. Check your activity before retrying a pending transfer.
 
 ### 7. What should I do if I sent funds to the wrong address?
 
