@@ -116,7 +116,8 @@ The full agent-oriented reference for these calls, including every safety check,
 | Stablecoins | USDC or USDT on Solana, Ethereum, BNB Chain, Polygon or Arbitrum; USDC on Base or Stellar | Yes | Yes |
 | Bitcoin | BTC over Lightning | Yes | Yes |
 | Native coins | ETH on Ethereum, Base or Arbitrum; BNB on BNB Chain; SOL on Solana; POL on Polygon | Yes, when the quote lists the coin and the invoice is within the native limit below | Yes, when `quote-invoice` lists the coin in `supportedSources` and the invoice is within the native limit below |
-| Zcash | ZEC on Zcash, to a one-time transparent (t1) address | No. Both point to [checkout.rozo.ai/zec](https://checkout.rozo.ai/zec) | Web only: [checkout.rozo.ai/zec](https://checkout.rozo.ai/zec) |
+| Transparent ZEC | ZEC on Zcash, to a one-time transparent (t1) address | No. Both point to [checkout.rozo.ai/zec](https://checkout.rozo.ai/zec) | Web only: [checkout.rozo.ai/zec](https://checkout.rozo.ai/zec) |
+| Shielded ZEC (Beta) | ZEC from a shielded balance, when offered for this invoice | Current CLI: `--with zec --shielded` prints deposit instructions. Pay from an external wallet. MCP users can use Checkout. | [Checkout home](https://checkout.rozo.ai) when offered. See [Checkout](README.md) for wallet requirements. |
 | Bitcoin on-chain (Beta) | BTC on the Bitcoin network, to a one-time address | No. The MCP server points to [checkout.rozo.ai/btc-onchain](https://checkout.rozo.ai/btc-onchain) | Yes, with `?beta=btc`; see [On-chain Bitcoin (Beta)](btc-onchain.md) |
 | LTC, DOGE and BCH (Beta) | LTC, DOGE or BCH, OpenRouter invoices only, $500 per order | MCP: yes, with `refundAddress`. CLI: no | Yes, with `refund_address`; see [LTC, DOGE and BCH (Beta)](ltc-doge-bch.md) |
 | TRON and TON | USDT or TRX on TRON; USDT on TON | MCP: yes, when `quote_invoice` reports the route open. CLI: no | Web only: [checkout.rozo.ai/tron](https://checkout.rozo.ai/tron) and [checkout.rozo.ai/ton](https://checkout.rozo.ai/ton) |
@@ -131,7 +132,7 @@ USDT is not accepted on Base or Stellar. TRON and TON use dedicated web pages; t
 
 ROZO charges a **1% service fee** on top of the merchant invoice amount, rounded up to the next cent. It applies to every invoice paid through ROZO Checkout, whichever merchant the link belongs to. Gift cards bought in Rozo chat are the exception: they carry no service fee. The quote returns `original`, `serviceFee` and `callerPays` before anything is created, so an agent always knows the total before a user pays. The network fee for sending your coin goes to the blockchain, not to ROZO.
 
-OpenRouter's own crypto fee is already inside the Coinbase link amount. Crypto top-ups to OpenRouter are never refundable; that is OpenRouter's policy.
+OpenRouter's own crypto fee is already inside the Coinbase link amount. For credit refunds, see [OpenRouter’s FAQ](https://openrouter.ai/docs/faq).
 
 ## Rate limits <a href="#rate-limits" id="rate-limits"></a>
 
