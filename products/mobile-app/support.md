@@ -35,7 +35,7 @@ Use your device's authentication prompt. Never send a recovery code or passkey t
 
 #### 2. Depositing Funds
 
-Open the deposit flow and select the asset and source network. For example, if you hold USDC on Base, select USDC and Base. Check the amount, network, fees and any expiry before sending. Follow the instructions for that deposit and check your activity for confirmation.
+For a USDC deposit, open **Deposit** and choose the network you are sending from. For example, if your USDC is on Base, choose Base. Check the amount, network, fees and any expiry before sending. Follow the instructions for that deposit and check your activity for confirmation.
 
 #### 3. Withdrawing Funds
 
@@ -43,7 +43,7 @@ Open the wallet’s send or withdrawal screen. Choose an available asset and des
 
 #### 4. Making Payments
 
-Review the merchant, amount, currency and any fees in the payment request. Approve with your passkey only if the details match. If the status is unclear, check your activity before trying again.
+From the wallet home screen, scan a supported crypto payment QR code. Review the merchant, amount, currency and any fees in the payment request. Approve with your passkey only if the details match. If the status is unclear, check your activity before trying again.
 
 ***
 
