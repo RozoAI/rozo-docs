@@ -9,21 +9,14 @@
 // schemas, no 3.0 "nullable", no real-looking addresses or keys.
 // The Payment API spec also: request rules that must keep rejecting bad input.
 //
-// The pinned packages are installed into a temporary directory, so the
-// repository needs no package.json or lockfile.
+// Packages come from the lockfile in scripts/openapi-tools, installed with
+// npm ci and without install scripts.
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const PACKAGES = [
-  'yaml@2.9.1',
-  'ajv@8.20.0',
-  'ajv-formats@3.0.1',
-  '@seriousme/openapi-schema-validator@2.12.0',
-];
 // Published before this check existed. They get the basic checks only.
 const LEGACY = new Set([
   'openapi-v2.0.0.yaml',
@@ -41,6 +34,7 @@ const FORBIDDEN = [
 ];
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const tools = join(root, 'scripts/openapi-tools');
 const files = process.argv.length > 2
   ? process.argv.slice(2).map((f) => resolve(f))
   : readdirSync(join(root, 'docs')).filter((f) => /^openapi-.*\.ya?ml$/.test(f)).sort().map((f) => join(root, 'docs', f));
@@ -147,75 +141,70 @@ function paymentContract(doc, validateAt) {
   return { problems, count: cases.length };
 }
 
-const temp = mkdtempSync(join(tmpdir(), 'validate-openapi-'));
 let failed = false;
-try {
-  execFileSync('npm', ['install', '--prefix', temp, '--no-save', '--no-package-lock', '--ignore-scripts', '--no-audit', '--no-fund', '--silent', ...PACKAGES], { cwd: temp, stdio: 'inherit' });
-  const load = createRequire(join(temp, 'index.js'));
-  const YAML = load('yaml');
-  const Ajv2020 = load('ajv/dist/2020').default;
-  const addFormats = load('ajv-formats').default;
-  const validatorDir = join(temp, 'node_modules/@seriousme/openapi-schema-validator');
-  const { main, exports: exported } = JSON.parse(readFileSync(join(validatorDir, 'package.json'), 'utf8'));
-  const entry = main ?? exported?.['.']?.import ?? exported?.['.'] ?? exported;
-  const { Validator } = await import(pathToFileURL(join(validatorDir, entry)).href);
+execFileSync('npm', ['ci', '--ignore-scripts', '--no-audit', '--no-fund', '--silent'], { cwd: tools, stdio: 'inherit' });
+const load = createRequire(join(tools, 'index.js'));
+const YAML = load('yaml');
+const Ajv2020 = load('ajv/dist/2020').default;
+const addFormats = load('ajv-formats').default;
+const validatorDir = join(tools, 'node_modules/@seriousme/openapi-schema-validator');
+const { main, exports: exported } = JSON.parse(readFileSync(join(validatorDir, 'package.json'), 'utf8'));
+const entry = main ?? exported?.['.']?.import ?? exported?.['.'] ?? exported;
+const { Validator } = await import(pathToFileURL(join(validatorDir, entry)).href);
 
-  // Proves on every run that the parser really refuses duplicate keys.
-  if (!YAML.parseDocument('a: 1\na: 2\n', { strict: true, uniqueKeys: true }).errors.length) throw new Error('duplicate key detection is not working');
+// Proves on every run that the parser really refuses duplicate keys.
+if (!YAML.parseDocument('a: 1\na: 2\n', { strict: true, uniqueKeys: true }).errors.length) throw new Error('duplicate key detection is not working');
 
-  for (const file of files) {
-    const problems = [];
-    const notes = [];
-    const text = readFileSync(file, 'utf8');
-    const parsed = YAML.parseDocument(text, { strict: true, uniqueKeys: true });
-    problems.push(...[...parsed.errors, ...parsed.warnings].map((e) => `yaml: ${e.message.split('\n')[0]}`));
-    if (!problems.length) {
-      const doc = parsed.toJS();
-      let refs = 0;
+for (const file of files) {
+  const problems = [];
+  const notes = [];
+  const text = readFileSync(file, 'utf8');
+  const parsed = YAML.parseDocument(text, { strict: true, uniqueKeys: true });
+  problems.push(...[...parsed.errors, ...parsed.warnings].map((e) => `yaml: ${e.message.split('\n')[0]}`));
+  if (!problems.length) {
+    const doc = parsed.toJS();
+    let refs = 0;
+    walk(doc, (node, path) => {
+      if (typeof node.$ref !== 'string') return;
+      refs += 1;
+      if (lookup(doc, node.$ref) === undefined) problems.push(`ref: ${pointer(path)} -> ${node.$ref} does not resolve`);
+    });
+    notes.push(`OpenAPI ${doc.openapi}`, `${refs} refs`);
+
+    if (LEGACY.has(basename(file))) {
+      notes.push('basic checks only');
+    } else if (!problems.length) {
+      if (!/^3\.1\.\d+$/.test(doc.openapi)) problems.push(`version: expected OpenAPI 3.1, found ${doc.openapi}`);
+      const result = await new Validator().validate(structuredClone(doc));
+      if (!result.valid) problems.push(`schema: ${JSON.stringify(result.errors, null, 2)}`);
+
       walk(doc, (node, path) => {
-        if (typeof node.$ref !== 'string') return;
-        refs += 1;
-        if (lookup(doc, node.$ref) === undefined) problems.push(`ref: ${pointer(path)} -> ${node.$ref} does not resolve`);
+        if ('nullable' in node && !path.includes('properties')) problems.push(`nullable: ${pointer(path)} uses the 3.0 keyword`);
       });
-      notes.push(`OpenAPI ${doc.openapi}`, `${refs} refs`);
+      text.split('\n').forEach((line, i) => {
+        for (const [pattern, label] of FORBIDDEN) if (pattern.test(line)) problems.push(`content: line ${i + 1} looks like a ${label}`);
+      });
 
-      if (LEGACY.has(basename(file))) {
-        notes.push('basic checks only');
-      } else if (!problems.length) {
-        if (!/^3\.1\.\d+$/.test(doc.openapi)) problems.push(`version: expected OpenAPI 3.1, found ${doc.openapi}`);
-        const result = await new Validator().validate(structuredClone(doc));
-        if (!result.valid) problems.push(`schema: ${JSON.stringify(result.errors, null, 2)}`);
+      const ajv = new Ajv2020({ strict: false, allErrors: true });
+      addFormats(ajv);
+      ajv.addSchema(doc, 'spec');
+      const validateAt = (ref) => ajv.compile({ $ref: `spec${ref}` });
+      const examples = collectExamples(doc);
+      for (const [where, { schemaPath, value }] of examples) {
+        const validate = validateAt(schemaPath);
+        if (!validate(value)) problems.push(`example: ${where}\n    ${ajv.errorsText(validate.errors, { separator: '\n    ' })}`);
+      }
+      notes.push(`${examples.size} examples`);
 
-        walk(doc, (node, path) => {
-          if ('nullable' in node && !path.includes('properties')) problems.push(`nullable: ${pointer(path)} uses the 3.0 keyword`);
-        });
-        text.split('\n').forEach((line, i) => {
-          for (const [pattern, label] of FORBIDDEN) if (pattern.test(line)) problems.push(`content: line ${i + 1} looks like a ${label}`);
-        });
-
-        const ajv = new Ajv2020({ strict: false, allErrors: true });
-        addFormats(ajv);
-        ajv.addSchema(doc, 'spec');
-        const validateAt = (ref) => ajv.compile({ $ref: `spec${ref}` });
-        const examples = collectExamples(doc);
-        for (const [where, { schemaPath, value }] of examples) {
-          const validate = validateAt(schemaPath);
-          if (!validate(value)) problems.push(`example: ${where}\n    ${ajv.errorsText(validate.errors, { separator: '\n    ' })}`);
-        }
-        notes.push(`${examples.size} examples`);
-
-        if (doc.paths?.['/payments']?.post) {
-          const contract = paymentContract(doc, validateAt);
-          problems.push(...contract.problems);
-          notes.push(`${contract.count} contract cases`);
-        }
+      if (doc.paths?.['/payments']?.post) {
+        const contract = paymentContract(doc, validateAt);
+        problems.push(...contract.problems);
+        notes.push(`${contract.count} contract cases`);
       }
     }
-    failed ||= problems.length > 0;
-    console.log(`${problems.length ? 'FAIL' : 'ok  '} ${basename(file)} (${notes.join(', ')})`);
-    for (const problem of problems) console.log(`  - ${problem}`);
   }
-} finally {
-  rmSync(temp, { recursive: true, force: true });
+  failed ||= problems.length > 0;
+  console.log(`${problems.length ? 'FAIL' : 'ok  '} ${basename(file)} (${notes.join(', ')})`);
+  for (const problem of problems) console.log(`  - ${problem}`);
 }
 process.exit(failed ? 1 : 0);

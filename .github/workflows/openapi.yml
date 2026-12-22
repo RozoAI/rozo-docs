@@ -8,6 +8,7 @@ on:
     paths:
       - 'docs/openapi-*.yaml'
       - 'scripts/validate-openapi.mjs'
+      - 'scripts/openapi-tools/**'
       - '.github/workflows/openapi.yml'
 
 permissions:
@@ -33,5 +34,6 @@ jobs:
         with:
           node-version: 22
 
+      # The script runs npm ci --ignore-scripts from scripts/openapi-tools first.
       - name: Validate
         run: node scripts/validate-openapi.mjs
