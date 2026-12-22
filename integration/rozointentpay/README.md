@@ -28,7 +28,7 @@ This table covers the Intent Pay SDK, as of 2026-12-22. The live, machine-readab
 Status labels are defined in [Overview](../../start/overview.md#status-labels): GA, Beta, Invite-only. Beta and invite-only routes may differ from GA routes in fees, limits, settlement timing or availability, and can change.
 
 {% hint style="info" %}
-**Paying an invoice link?** The GA, Beta and Invite-only labels below apply to SDK integrations only. They do not mean that a given invoice, such as an OpenRouter link, can be paid with that coin on Web Checkout. Checkout shows the payment methods available for each invoice; see [ROZO Checkout](../../products/checkout/README.md).
+**Paying an invoice link?** The GA, Beta and Invite-only labels below apply to SDK integrations only. They do not mean that a given invoice, such as an OpenRouter link, can be paid with that coin on Web Checkout. Which coins work depends on the link type and the quote for that invoice; see [ROZO Checkout](../../products/checkout/README.md).
 {% endhint %}
 
 ### Pay-in asset and chain to settlement asset and chain
@@ -41,10 +41,10 @@ Status labels are defined in [Overview](../../start/overview.md#status-labels): 
 | USDT | Ethereum, Arbitrum, BNB Chain, Polygon, Solana | USDT0 on Stellar | Beta | Up to 10,000 USD per order. Receiver needs a [USDT0 trustline](../../start/token-contract-addresses.md#usdt0). |
 | EURC | Base (`8453`), Stellar (`1500`) | EURC on Base or Stellar only | Available on EURC routes | EURC-to-EURC only. |
 | USDT0 | Stellar (`1500`) | USDC on Stellar, Base or Solana | Beta | Up to 10,000 USD per order. |
-| ETH | Ethereum (`1`), Base (`8453`), Arbitrum (`42161`) | USDC | Invite-only (Beta) | Off by default. Request access in [partners.rozo.ai](https://partners.rozo.ai) under Settings, Supported tokens, then switch the coin on for your app. See [minimums and limits](../api-doc/supported-tokens-and-chains.md#native-coins-beta-invite-only). |
-| BNB | BNB Chain (`56`) | USDC | Invite-only (Beta) | Off by default. Request access in [partners.rozo.ai](https://partners.rozo.ai) under Settings, Supported tokens, then switch the coin on for your app. See [minimums and limits](../api-doc/supported-tokens-and-chains.md#native-coins-beta-invite-only). |
-| SOL | Solana (`900`) | USDC | Invite-only (Beta) | Off by default. Request access in [partners.rozo.ai](https://partners.rozo.ai) under Settings, Supported tokens, then switch the coin on for your app. See [minimums and limits](../api-doc/supported-tokens-and-chains.md#native-coins-beta-invite-only). |
-| POL | Polygon (`137`) | USDC | Invite-only (Beta) | Off by default. Request access in [partners.rozo.ai](https://partners.rozo.ai) under Settings, Supported tokens, then switch the coin on for your app. See [minimums and limits](../api-doc/supported-tokens-and-chains.md#native-coins-beta-invite-only). |
+| ETH | Ethereum (`1`), Base (`8453`), Arbitrum (`42161`) | USDC | Invite-only (Beta) | Off by default. Request access in [partners.rozo.ai](https://partners.rozo.ai) under Settings, Supported tokens. After Rozo invites your account, switch the coin on for your app. See [minimums and limits](../api-doc/supported-tokens-and-chains.md#native-coins-beta-invite-only). |
+| BNB | BNB Chain (`56`) | USDC | Invite-only (Beta) | Off by default. Request access in [partners.rozo.ai](https://partners.rozo.ai) under Settings, Supported tokens. After Rozo invites your account, switch the coin on for your app. See [minimums and limits](../api-doc/supported-tokens-and-chains.md#native-coins-beta-invite-only). |
+| SOL | Solana (`900`) | USDC | Invite-only (Beta) | Off by default. Request access in [partners.rozo.ai](https://partners.rozo.ai) under Settings, Supported tokens. After Rozo invites your account, switch the coin on for your app. See [minimums and limits](../api-doc/supported-tokens-and-chains.md#native-coins-beta-invite-only). |
+| POL | Polygon (`137`) | USDC | Invite-only (Beta) | Off by default. Request access in [partners.rozo.ai](https://partners.rozo.ai) under Settings, Supported tokens. After Rozo invites your account, switch the coin on for your app. See [minimums and limits](../api-doc/supported-tokens-and-chains.md#native-coins-beta-invite-only). |
 
 Notes:
 
