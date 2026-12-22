@@ -1,0 +1,2165 @@
+openapi: 3.1.0
+info:
+  title: ROZO Payment API
+  version: 2.1.0
+  x-revision-date: "2026-12-22"
+  summary: Quote, create and track payments for Merchant and Wallet apps.
+  description: |
+    Quote, create and track cross-chain payments from your own backend.
+
+    ## Two kinds of app
+
+    - **Merchant app**: payments settle to the wallet configured for the app at
+      https://partners.rozo.ai. Leave `destination` out of every request.
+      Guide: https://docs.rozo.ai/integration/api-doc/merchant-api/api-quick-start-merchant
+    - **Wallet app**: you choose the recipient for each payment in
+      `destination.receiverAddress`.
+      Guide: https://docs.rozo.ai/integration/api-doc/bridge-api/api-quick-start
+
+    The API key decides which app a request belongs to. There is no request
+    field that selects the app type.
+
+    ## Authentication
+
+    Send an **Orders** API key in the `X-API-Key` header, from your server
+    only. An `appId` does not replace the key, and no Bearer token is needed.
+    `GET /payments/supported` and `GET /payments/check` are public and need no
+    key. This contract requires the key on every other operation. Never put a
+    key in browser code, a mobile app, a chat message or a shared prompt.
+
+    ## Typical flow
+
+    1. Quote with `POST /payments?dryrun=true`. A quote creates no order and
+       returns no deposit address.
+    2. Save your own unique `orderId`, then create the order with
+       `POST /payments`. Creating an order does not move funds.
+    3. Check the returned amount, token, network, address, memo and expiry,
+       then have the payer pay, either on the hosted page in `paymentLink` or
+       with the `source` instructions.
+    4. Follow the order with `GET /payments/{paymentId}` or webhooks.
+    5. If a create call times out or its result is unclear, look the order up
+       with `GET /payments/order/{appId}/{orderId}`. Do not create another
+       order and do not pay twice.
+
+    ## When a payment is settled
+
+    Read the raw `status` field. A routed payment is settled at
+    `payment_payout_completed`. A direct payment is settled at
+    `payment_completed`. Then compare the destination amount and transaction
+    with your order. `payment_payin_completed` only means the incoming funds
+    were confirmed. `merchantStatus` can already read `payment_completed`
+    before the payout finishes, so do not use it to release goods.
+
+    ## Compatibility
+
+    Amounts are decimal strings. Responses can contain fields that are not
+    listed here, and new fields can be added. Ignore the ones you do not know.
+    This document covers the standard Orders flow. Beta routes, Lightning,
+    Funding and Checkout have their own guides at https://docs.rozo.ai.
+  contact:
+    name: ROZO
+    email: hi@rozo.ai
+    url: https://docs.rozo.ai/integration/api-doc
+
+externalDocs:
+  description: ROZO API guides
+  url: https://docs.rozo.ai/integration/api-doc
+
+servers:
+  - url: https://intentapiv4.rozo.ai/functions/v1/payment-api
+    description: Production
+
+tags:
+  - name: Discovery
+    description: Public list of supported chains and tokens.
+  - name: Payments
+    description: Quote, create and read payments. Requires an Orders key.
+  - name: Lookup
+    description: Public lookup by transaction hash or deposit address.
+  - name: Webhooks
+    description: Events that ROZO sends to your server.
+
+paths:
+  /payments/supported:
+    get:
+      tags: [Discovery]
+      operationId: listSupportedTokens
+      summary: List supported chains and tokens
+      description: |
+        Lists each supported chain and token, and which provider can serve it
+        as a pay-in source or as a payout destination. Use it for a first
+        selection. It does not guarantee that a specific app, pair or amount
+        can be used. A quote confirms that.
+      security: []
+      parameters:
+        - name: provider
+          in: query
+          required: false
+          description: Show only the tokens this provider can serve. `auto` shows all of them.
+          schema:
+            type: string
+            enum: [auto, rozo, near]
+            default: auto
+          example: auto
+      responses:
+        '200':
+          description: Supported chains and tokens.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportedTokensResponse'
+              examples:
+                supported:
+                  summary: Two rows of the list
+                  value:
+                    provider: auto
+                    fees:
+                      rozo:
+                        feePercentage: "0.1%"
+                        minimumFee: "$0.01"
+                        note: default public tier; per-app tiers may differ
+                      near:
+                        feePercentage: "0.3%"
+                        minimumFee: "$0.01"
+                        feeTier: near-routing
+                        note: flat per-provider rate; not tier-aware and not waivable
+                    data:
+                      - chainId: "1"
+                        chainName: Ethereum
+                        chainAliases: [eth, ethereum, mainnet]
+                        addressFormat: evm
+                        tokenSymbol: USDC
+                        providers: [rozo, near]
+                        destinationProviders: [rozo]
+                        destinationMinimumFee: "$0.10"
+                      - chainId: "1"
+                        chainName: Ethereum
+                        chainAliases: [eth, ethereum, mainnet]
+                        addressFormat: evm
+                        tokenSymbol: USDT
+                        providers: [rozo, near]
+                        destinationProviders: []
+                        destinationMinimumFee: "$0.10"
+        '400':
+          description: "`provider` is not `auto`, `rozo` or `near`."
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalidProvider:
+                  value:
+                    error:
+                      code: invalidRequest
+                      message: "provider must be one of: auto, rozo, near"
+                    requestId: 00000000-0000-4000-8000-0000000000ff
+                    data:
+                      errorCode: INVALID_PROVIDER
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /payments:
+    post:
+      tags: [Payments]
+      operationId: createPayment
+      summary: Quote or create a payment
+      description: |
+        One operation with two behaviours, selected by the `dryrun` query
+        parameter.
+
+        | Call | Result | Response |
+        | --- | --- | --- |
+        | `POST /payments?dryrun=true` | Price preview only | `200` with `QuoteResponse`, `status` is `dryrun` |
+        | `POST /payments` | Creates an order | `201` with `PaymentResponse` |
+
+        A quote creates no order, returns no deposit address and does not lock
+        a price. Check the HTTP status, then `status`, the amounts and the
+        fee. If an amount is null, or `paymentOption.available` is false, do
+        not ask the user to pay.
+
+        Creating an order does not move funds. Check the returned `source`
+        amount, token, network, address, memo and `expiresAt` before anyone
+        pays.
+
+        One exception to the `201` rule: an `anyAmount` create with a Solana
+        source and no `orderId` can return an existing open order with `200`
+        and `reused: true`.
+
+        If the same app already used the `orderId`, the call returns
+        `409 orderIdConflict`. This also applies to a quote that carries a
+        used `orderId`.
+      security:
+        - apiKey: []
+      parameters:
+        - name: dryrun
+          in: query
+          required: false
+          description: Send `true` for a quote. Leave it out to create an order.
+          schema:
+            type: boolean
+            default: false
+          examples:
+            quote:
+              summary: Quote only
+              value: true
+            create:
+              summary: Create an order (same as leaving it out)
+              value: false
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePaymentRequest'
+            examples:
+              merchant:
+                summary: Merchant app, no destination
+                value:
+                  orderId: YOUR_UNIQUE_ORDER_ID
+                  type: exactIn
+                  display:
+                    title: Example purchase
+                    currency: USD
+                  source:
+                    chainId: "8453"
+                    tokenSymbol: USDC
+                    amount: "10.00"
+              wallet:
+                summary: Wallet app, Base USDC to a Stellar recipient
+                value:
+                  orderId: YOUR_UNIQUE_ORDER_ID
+                  type: exactIn
+                  display:
+                    title: Wallet transfer
+                    currency: USD
+                  source:
+                    chainId: "8453"
+                    tokenSymbol: USDC
+                    amount: "10.00"
+                  destination:
+                    chainId: "1500"
+                    tokenSymbol: USDC
+                    receiverAddress: G...YOUR_STELLAR_ADDRESS
+      responses:
+        '200':
+          description: |
+            Quote for `dryrun=true`. Without `dryrun`, this status is only used
+            for a reused Solana `anyAmount` order.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/QuoteResponse'
+                  - $ref: '#/components/schemas/ReusedPaymentResponse'
+              examples:
+                quote:
+                  summary: Quote (dryrun=true)
+                  value:
+                    id: null
+                    appId: wallet_example
+                    orderId: null
+                    status: dryrun
+                    errorCode: null
+                    type: exactIn
+                    createdAt: null
+                    updatedAt: null
+                    expiresAt: null
+                    display:
+                      title: Wallet transfer
+                      description: null
+                      currency: USD
+                    source:
+                      chainId: "8453"
+                      tokenSymbol: USDC
+                      tokenAddress: null
+                      amount: "10.000000"
+                      receiverAddress: null
+                      receiverMemo: null
+                      fee: "0.01"
+                      senderAddress: null
+                      txHash: null
+                      amountReceived: null
+                      confirmedAt: null
+                    destination:
+                      chainId: "1500"
+                      receiverAddress: G...YOUR_STELLAR_ADDRESS
+                      receiverMemo: null
+                      tokenSymbol: USDC
+                      tokenAddress: null
+                      amount: "9.990000"
+                      txHash: null
+                      confirmedAt: null
+                    metadata: null
+                    provider: rozo
+                    feeInfo:
+                      feePercentage: "0.1%"
+                      minimumFee: "$0.01"
+                      provider: rozo
+                unavailableQuote:
+                  summary: Quote that must not be paid (Beta route, option unavailable)
+                  value:
+                    id: null
+                    appId: wallet_example
+                    orderId: null
+                    status: dryrun
+                    errorCode: null
+                    type: exactOut
+                    createdAt: null
+                    updatedAt: null
+                    expiresAt: null
+                    source:
+                      chainId: "728126428"
+                      tokenSymbol: USDT
+                      tokenAddress: null
+                      amount: null
+                      receiverAddress: null
+                      receiverMemo: null
+                      fee: null
+                      senderAddress: null
+                      txHash: null
+                      amountReceived: null
+                      confirmedAt: null
+                    destination:
+                      chainId: "1500"
+                      receiverAddress: G...YOUR_STELLAR_ADDRESS
+                      receiverMemo: null
+                      tokenSymbol: USDC
+                      tokenAddress: null
+                      amount: "100.000000"
+                      txHash: null
+                      confirmedAt: null
+                    metadata: null
+                    provider: rozo
+                    feeInfo: null
+                    paymentOption:
+                      route: tron_usdt_to_stellar_usdc
+                      available: false
+                      availabilityReason: disabled
+                      priceLocked: false
+                      amountIsEstimate: true
+        '201':
+          description: Order created. No funds have moved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentResponse'
+              examples:
+                merchantOrder:
+                  summary: Merchant order
+                  value:
+                    id: 00000000-0000-4000-8000-000000000001
+                    appId: merchant_example
+                    orderId: YOUR_UNIQUE_ORDER_ID
+                    status: payment_unpaid
+                    refundStatus: none
+                    type: exactIn
+                    createdAt: "2030-01-01T12:00:00Z"
+                    updatedAt: "2030-01-01T12:00:00Z"
+                    expiresAt: "2030-01-01T13:00:00Z"
+                    paymentLink: https://invoice.rozo.ai/checkout?id=00000000-0000-4000-8000-000000000001
+                    isMerchant: true
+                    merchantStatus: payment_unpaid
+                    provider: rozo
+                    merchant:
+                      appId: merchant_example
+                      name: Example Store
+                      logoUrl: null
+                      description: null
+                      settlement:
+                        chainId: "8453"
+                        tokenSymbol: USDC
+                        tokenAddress: "0xTOKEN_CONTRACT_ADDRESS"
+                        address: "0xYOUR_CONFIGURED_SETTLEMENT_WALLET"
+                    display:
+                      title: Example purchase
+                      description: null
+                      currency: USD
+                    source:
+                      chainId: "8453"
+                      tokenSymbol: USDC
+                      tokenAddress: "0xTOKEN_CONTRACT_ADDRESS"
+                      amount: "10.000000"
+                      receiverAddress: "0xDEPOSIT_ADDRESS_FROM_THIS_RESPONSE"
+                      receiverMemo: null
+                      fee: "0.01"
+                      senderAddress: null
+                      txHash: null
+                      amountReceived: null
+                      confirmedAt: null
+                    destination:
+                      chainId: "8453"
+                      receiverAddress: "0xYOUR_CONFIGURED_SETTLEMENT_WALLET"
+                      receiverMemo: null
+                      tokenSymbol: USDC
+                      tokenAddress: "0xTOKEN_CONTRACT_ADDRESS"
+                      amount: "9.990000"
+                      txHash: null
+                      confirmedAt: null
+                    feeInfo:
+                      feePercentage: "0.1%"
+                      minimumFee: "$0.01"
+                      provider: rozo
+                walletOrder:
+                  summary: Wallet order
+                  value:
+                    id: 00000000-0000-4000-8000-000000000002
+                    appId: wallet_example
+                    orderId: YOUR_UNIQUE_ORDER_ID
+                    status: payment_unpaid
+                    refundStatus: none
+                    type: exactIn
+                    createdAt: "2030-01-01T12:00:00Z"
+                    updatedAt: "2030-01-01T12:00:00Z"
+                    expiresAt: "2030-01-01T13:00:00Z"
+                    paymentLink: https://invoice.rozo.ai/checkout?id=00000000-0000-4000-8000-000000000002
+                    isMerchant: false
+                    provider: rozo
+                    display:
+                      title: Wallet transfer
+                      description: null
+                      currency: USD
+                    source:
+                      chainId: "8453"
+                      tokenSymbol: USDC
+                      tokenAddress: "0xTOKEN_CONTRACT_ADDRESS"
+                      amount: "10.000000"
+                      receiverAddress: "0xDEPOSIT_ADDRESS_FROM_THIS_RESPONSE"
+                      receiverMemo: null
+                      fee: "0.01"
+                      senderAddress: null
+                      txHash: null
+                      amountReceived: null
+                      confirmedAt: null
+                    destination:
+                      chainId: "1500"
+                      receiverAddress: G...YOUR_STELLAR_ADDRESS
+                      receiverMemo: null
+                      tokenSymbol: USDC
+                      tokenAddress: USDC:G...TOKEN_ISSUER
+                      amount: "9.990000"
+                      txHash: null
+                      confirmedAt: null
+                    feeInfo:
+                      feePercentage: "0.1%"
+                      minimumFee: "$0.01"
+                      provider: rozo
+        '400':
+          description: |
+            The request, the route, the amount or the API key was refused. Key
+            problems on this operation use status 400: `missing_api_key` and
+            `invalid_api_key`. Other codes include `invalidRequest`,
+            `invalidAmount`, `amountTooLow`, `amountTooHigh` and
+            `destination_not_allowed`. The list is not complete.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                missingApiKey:
+                  value:
+                    error:
+                      code: missing_api_key
+                      message: appId "merchant_example" requires an X-API-Key header
+                    requestId: 00000000-0000-4000-8000-0000000000ff
+                destinationNotAllowed:
+                  summary: Merchant request that carried a destination
+                  value:
+                    error:
+                      code: destination_not_allowed
+                      message: Wallet-onboarded merchants cannot provide destination
+                    requestId: 00000000-0000-4000-8000-0000000000ff
+                receiverMissing:
+                  summary: Wallet create without a recipient
+                  value:
+                    error:
+                      code: invalidRequest
+                      message: destination.receiverAddress is required
+                    requestId: 00000000-0000-4000-8000-0000000000ff
+        '403':
+          description: |
+            The key or account may not do this. Examples are
+            `insufficient_scope`, `email_not_verified` (applies to quotes too)
+            and `account_suspended`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                insufficientScope:
+                  value:
+                    error:
+                      code: insufficient_scope
+                      message: API key requires payments:write
+                    requestId: 00000000-0000-4000-8000-0000000000ff
+        '409':
+          description: |
+            `orderIdConflict`: this app already used the `orderId`. The
+            existing order is in `data` when it is available. It can be
+            missing while another request for the same `orderId` is still
+            running. Continue with the existing order and do not switch to a
+            new `orderId` to get around the conflict.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderConflictResponse'
+              examples:
+                inProgress:
+                  value:
+                    error:
+                      code: orderIdConflict
+                      message: A request for this orderId is already in progress
+                    requestId: 00000000-0000-4000-8000-0000000000ff
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          description: |
+            Server error. The order may or may not exist. Look it up by
+            `orderId` before you do anything else.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: |
+            A dependency is temporarily unavailable, for example
+            `authorization_unavailable` or `serviceUnavailable`. After a create
+            call, look the order up by `orderId` before you retry.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    get:
+      tags: [Payments]
+      operationId: listPayments
+      summary: List payments
+      description: |
+        Lists the orders of the app that owns the key, newest first. The key
+        decides which app is listed, and an `appId` query parameter is ignored.
+      security:
+        - apiKey: []
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          description: Page size. Values above 100 are reduced to 100.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: offset
+          in: query
+          required: false
+          description: Number of orders to skip.
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: status
+          in: query
+          required: false
+          description: Return only orders with this raw status. An unknown value returns `400 invalidStatus`.
+          schema:
+            $ref: '#/components/schemas/PaymentStatus'
+        - name: fromDate
+          in: query
+          required: false
+          description: Return orders created at or after this time (ISO 8601).
+          schema:
+            type: string
+            format: date-time
+          example: "2030-01-01T00:00:00Z"
+        - name: toDate
+          in: query
+          required: false
+          description: Return orders created at or before this time (ISO 8601).
+          schema:
+            type: string
+            format: date-time
+          example: "2030-01-31T23:59:59Z"
+      responses:
+        '200':
+          description: One page of orders.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentListResponse'
+              examples:
+                emptyPage:
+                  summary: No matching orders
+                  value:
+                    data: []
+                    pagination:
+                      total: 0
+                      limit: 20
+                      offset: 0
+        '400':
+          description: "`invalid_api_key` or `invalidStatus`."
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: No `X-API-Key` header was sent.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                unauthorized:
+                  value:
+                    error:
+                      code: unauthorized
+                      message: X-API-Key header is required to list payments
+                    requestId: 00000000-0000-4000-8000-0000000000ff
+        '403':
+          $ref: '#/components/responses/InsufficientScope'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /payments/{paymentId}:
+    get:
+      tags: [Payments]
+      operationId: getPayment
+      summary: Get a payment by ID
+      description: |
+        Returns the current state of an order. Use the key of the app that
+        created it. An order that belongs to another app returns
+        `404 paymentNotFound`.
+      security:
+        - apiKey: []
+      parameters:
+        - $ref: '#/components/parameters/PaymentId'
+      responses:
+        '200':
+          $ref: '#/components/responses/Payment'
+        '400':
+          $ref: '#/components/responses/InvalidApiKey'
+        '403':
+          $ref: '#/components/responses/InsufficientScope'
+        '404':
+          $ref: '#/components/responses/PaymentNotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /payments/order/{appId}/{orderId}:
+    get:
+      tags: [Payments]
+      operationId: getPaymentByOrderId
+      summary: Get a payment by your order ID
+      description: |
+        Finds an order by the `orderId` you sent when you created it. Use it
+        when a create call timed out, returned no `id`, or its response could
+        not be saved.
+
+        The key decides which app is searched, whatever `appId` is in the
+        path. Send your own `appId`.
+
+        A `404` does not prove that the create call failed. Check the key and
+        the reference, wait and look again, or contact support. Do not create
+        or pay again automatically.
+      security:
+        - apiKey: []
+      parameters:
+        - name: appId
+          in: path
+          required: true
+          description: Your app ID, shown at https://partners.rozo.ai.
+          schema:
+            type: string
+          example: merchant_example
+        - name: orderId
+          in: path
+          required: true
+          description: |
+            The original `orderId`. Use only letters, digits, `-`, `_` and `.`
+            in your order IDs. An ID with characters that need URL encoding may
+            not be found by this lookup.
+          schema:
+            type: string
+          example: YOUR_UNIQUE_ORDER_ID
+      responses:
+        '200':
+          $ref: '#/components/responses/Payment'
+        '400':
+          $ref: '#/components/responses/InvalidApiKey'
+        '403':
+          $ref: '#/components/responses/InsufficientScope'
+        '404':
+          $ref: '#/components/responses/PaymentNotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /payments/check:
+    get:
+      tags: [Lookup]
+      operationId: checkPayment
+      summary: Find a payment by transaction or deposit address
+      description: |
+        Public lookup. Use exactly one of these five modes:
+
+        | Mode | Parameters | Orders created in the last |
+        | --- | --- | --- |
+        | Pay-in transaction | `sourceTxHash` | 90 days |
+        | Payout transaction | `destinationTxHash` | 90 days |
+        | Either side (older clients) | `txHash` | 3 days |
+        | Deposit address and memo | `receiverAddress` and `receiverMemo` together | 7 days |
+        | Dedicated Stellar address | `receiverAddress` alone | 7 days |
+
+        `txHash` is compared with pay-in transactions first. Payout
+        transactions are checked only when no pay-in matches, so a pay-in
+        match is returned even if a newer order has the same hash as its
+        payout. Use `sourceTxHash` or `destinationTxHash` to choose the side.
+
+        `receiverAddress` alone works only for the single-use address of an
+        order created with `source.stellarPayinMode: dedicated_address`. Any
+        other address without its memo returns `400 invalidRequest`.
+
+        More than one hash parameter also returns `400 invalidRequest`. Do not
+        combine a hash with the address parameters. Hashes are compared
+        exactly as stored. If several orders match in the same comparison, the
+        most recently created one is returned.
+      security: []
+      parameters:
+        - name: sourceTxHash
+          in: query
+          required: false
+          description: Hash of the payer's transaction. Do not combine with other parameters.
+          schema:
+            type: string
+        - name: destinationTxHash
+          in: query
+          required: false
+          description: Hash of the payout transaction. Do not combine with other parameters.
+          schema:
+            type: string
+        - name: txHash
+          in: query
+          required: false
+          description: Checks pay-in transactions first, then payout transactions if none matches. Kept for older clients. Prefer the two parameters above.
+          schema:
+            type: string
+        - name: receiverAddress
+          in: query
+          required: false
+          description: Deposit address of the order (`source.receiverAddress`). Send it with `receiverMemo`, unless it is a dedicated Stellar address.
+          schema:
+            type: string
+        - name: receiverMemo
+          in: query
+          required: false
+          description: Deposit memo of the order (`source.receiverMemo`). Send it with `receiverAddress`.
+          schema:
+            type: string
+      responses:
+        '200':
+          $ref: '#/components/responses/Payment'
+        '400':
+          description: The parameters do not form exactly one lookup mode.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                tooManyHashes:
+                  value:
+                    error:
+                      code: invalidRequest
+                      message: Provide only one of sourceTxHash, destinationTxHash or txHash
+                    requestId: 00000000-0000-4000-8000-0000000000ff
+                incompleteLookup:
+                  value:
+                    error:
+                      code: invalidRequest
+                      message: Provide sourceTxHash, destinationTxHash or txHash, or both receiverAddress and receiverMemo
+                    requestId: 00000000-0000-4000-8000-0000000000ff
+        '404':
+          description: No matching order in the search window.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                notFound:
+                  value:
+                    error:
+                      code: paymentNotFound
+                      message: No payment found in the last 90 days
+                    requestId: 00000000-0000-4000-8000-0000000000ff
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /payments/{paymentId}/payin:
+    post:
+      tags: [Payments]
+      operationId: registerPayin
+      summary: Report the payer's transaction
+      description: |
+        Optional. Tells ROZO which transaction pays this order, which can speed
+        up confirmation. ROZO also detects payments without this call.
+
+        A `200` response does not mean the payment is confirmed. Read the
+        order with `GET /payments/{paymentId}`. Use the key of the app that
+        created the order.
+      security:
+        - apiKey: []
+      parameters:
+        - $ref: '#/components/parameters/PaymentId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterPayinRequest'
+            examples:
+              payin:
+                value:
+                  txHash: PAYER_TRANSACTION_HASH
+                  fromAddress: "0xPAYER_ADDRESS"
+      responses:
+        '200':
+          description: The report was handled. The body has one of two shapes.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/PayinRegisteredResponse'
+                  - $ref: '#/components/schemas/PayinNoticeResponse'
+              examples:
+                notice:
+                  summary: A transaction was already recorded
+                  value:
+                    paymentId: 00000000-0000-4000-8000-000000000001
+                    message: Payin data already recorded
+                    source_tx_hash: PAYER_TRANSACTION_HASH
+                    source_sender_address: "0xPAYER_ADDRESS"
+        '400':
+          description: "`invalid_api_key`, or `invalidRequest` for a missing or malformed `txHash`."
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: "`insufficient_scope` or `email_not_verified`."
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          $ref: '#/components/responses/PaymentNotFound'
+        '409':
+          description: "`transactionAlreadyUsed`: the transaction is already recorded for another order."
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: "`payin_tx_rejected`: the transaction does not pay this order and was not recorded."
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: "`rate_limited`: too many malformed transaction hashes."
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          description: The transaction could not be checked right now. Retry later.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+webhooks:
+  paymentPayinCompleted:
+    post:
+      tags: [Webhooks]
+      operationId: onPaymentPayinCompleted
+      summary: Incoming funds confirmed
+      description: |
+        Sent when the payer's transaction is confirmed. The payout can still be
+        pending, so do not release goods on this event. The same event can
+        arrive more than once. Deduplicate on `data.id` and `type`.
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/WebhookTimestamp'
+        - $ref: '#/components/parameters/WebhookSignature'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/WebhookEvent'
+                - type: object
+                  properties:
+                    type:
+                      const: payment_payin_completed
+            examples:
+              payinCompleted:
+                value:
+                  event_id: 00000000-0000-4000-8000-0000000000e1
+                  type: payment_payin_completed
+                  timestamp: "2030-01-01T12:05:00Z"
+                  data:
+                    id: 00000000-0000-4000-8000-000000000002
+                    appId: wallet_example
+                    orderId: YOUR_UNIQUE_ORDER_ID
+                    status: payment_payin_completed
+                    refundStatus: none
+                    type: exactIn
+                    createdAt: "2030-01-01T12:00:00Z"
+                    updatedAt: "2030-01-01T12:05:00Z"
+                    expiresAt: "2030-01-01T13:00:00Z"
+                    isMerchant: false
+                    provider: rozo
+                    display:
+                      title: Wallet transfer
+                      description: null
+                      currency: USD
+                    source:
+                      chainId: "8453"
+                      tokenSymbol: USDC
+                      tokenAddress: "0xTOKEN_CONTRACT_ADDRESS"
+                      amount: "10.000000"
+                      receiverAddress: "0xDEPOSIT_ADDRESS_FROM_THIS_ORDER"
+                      receiverMemo: null
+                      fee: "0.01"
+                      senderAddress: "0xPAYER_ADDRESS"
+                      txHash: PAYER_TRANSACTION_HASH
+                      amountReceived: "10.000000"
+                      confirmedAt: "2030-01-01T12:04:55Z"
+                    destination:
+                      chainId: "1500"
+                      receiverAddress: G...YOUR_STELLAR_ADDRESS
+                      receiverMemo: null
+                      tokenSymbol: USDC
+                      tokenAddress: USDC:G...TOKEN_ISSUER
+                      amount: "9.990000"
+                      txHash: null
+                      confirmedAt: null
+      responses:
+        '2XX':
+          description: Received. Answer quickly and process the event afterwards.
+
+  paymentPayoutCompleted:
+    post:
+      tags: [Webhooks]
+      operationId: onPaymentPayoutCompleted
+      summary: Payout confirmed
+      description: |
+        Sent when the payout is confirmed on the destination chain. The same
+        event can arrive more than once. Deduplicate on `data.id` and `type`.
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/WebhookTimestamp'
+        - $ref: '#/components/parameters/WebhookSignature'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/WebhookEvent'
+                - type: object
+                  properties:
+                    type:
+                      const: payment_payout_completed
+      responses:
+        '2XX':
+          description: Received. Answer quickly and process the event afterwards.
+
+  paymentBounced:
+    post:
+      tags: [Webhooks]
+      operationId: onPaymentBounced
+      summary: Payment bounced
+      description: |
+        Can be sent when an order moves to `payment_bounced` after a pay-in was
+        detected. This is not always final. The same order can later complete,
+        be refunded or bounce again with a new `event_id`. Process each of
+        these events, and read the order with `GET /payments/{paymentId}`
+        before you act. Not every bounce sends an event.
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/WebhookTimestamp'
+        - $ref: '#/components/parameters/WebhookSignature'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/WebhookEvent'
+                - type: object
+                  properties:
+                    type:
+                      const: payment_bounced
+      responses:
+        '2XX':
+          description: Received. Answer quickly and process the event afterwards.
+
+components:
+  securitySchemes:
+    apiKey:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: |
+        Orders API key from https://partners.rozo.ai (Settings, API Keys). It
+        can create payments and read order status. Send it from your server
+        only.
+
+  parameters:
+    PaymentId:
+      name: paymentId
+      in: path
+      required: true
+      description: The `id` returned when the order was created.
+      schema:
+        type: string
+        format: uuid
+      example: 00000000-0000-4000-8000-000000000001
+    WebhookTimestamp:
+      name: X-Rozo-Timestamp
+      in: header
+      required: false
+      description: |
+        Sent together with `X-Rozo-Signature` when a webhook secret is
+        configured.
+
+        Unix time in milliseconds when ROZO signed the request. Reject a
+        request that is more than 5 minutes away from your clock.
+      schema:
+        type: string
+      example: "1893499500000"
+    WebhookSignature:
+      name: X-Rozo-Signature
+      in: header
+      required: false
+      description: |
+        Sent when a webhook secret is configured. Configure one, and reject
+        requests without a valid signature.
+
+        `sha256=` followed by the hex HMAC-SHA256 of
+        `{X-Rozo-Timestamp}.{raw request body}`, keyed with your webhook
+        secret. Verify the raw body bytes with a constant-time comparison. See
+        https://docs.rozo.ai/integration/api-doc/merchant-api/webhook
+      schema:
+        type: string
+      example: sha256=HEX_HMAC_OF_TIMESTAMP_AND_BODY
+
+  responses:
+    Payment:
+      description: The order.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/PaymentResponse'
+          examples:
+            settled:
+              summary: Routed payment after the payout
+              value:
+                id: 00000000-0000-4000-8000-000000000002
+                appId: wallet_example
+                orderId: YOUR_UNIQUE_ORDER_ID
+                status: payment_payout_completed
+                refundStatus: none
+                type: exactIn
+                createdAt: "2030-01-01T12:00:00Z"
+                updatedAt: "2030-01-01T12:06:00Z"
+                expiresAt: "2030-01-01T13:00:00Z"
+                paymentLink: https://invoice.rozo.ai/checkout?id=00000000-0000-4000-8000-000000000002
+                isMerchant: false
+                provider: rozo
+                display:
+                  title: Wallet transfer
+                  description: null
+                  currency: USD
+                source:
+                  chainId: "8453"
+                  tokenSymbol: USDC
+                  tokenAddress: "0xTOKEN_CONTRACT_ADDRESS"
+                  amount: "10.000000"
+                  receiverAddress: "0xDEPOSIT_ADDRESS_FROM_THIS_ORDER"
+                  receiverMemo: null
+                  fee: "0.01"
+                  senderAddress: "0xPAYER_ADDRESS"
+                  txHash: PAYER_TRANSACTION_HASH
+                  amountReceived: "10.000000"
+                  confirmedAt: "2030-01-01T12:04:55Z"
+                destination:
+                  chainId: "1500"
+                  receiverAddress: G...YOUR_STELLAR_ADDRESS
+                  receiverMemo: null
+                  tokenSymbol: USDC
+                  tokenAddress: USDC:G...TOKEN_ISSUER
+                  amount: "9.990000"
+                  txHash: PAYOUT_TRANSACTION_HASH
+                  confirmedAt: "2030-01-01T12:05:58Z"
+    InvalidApiKey:
+      description: "`invalid_api_key`: the key is unknown, revoked or expired."
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            invalidApiKey:
+              value:
+                error:
+                  code: invalid_api_key
+                  message: API key is invalid, revoked, or expired
+                requestId: 00000000-0000-4000-8000-0000000000ff
+    InsufficientScope:
+      description: "`insufficient_scope`: the key may not read payments."
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            insufficientScope:
+              value:
+                error:
+                  code: insufficient_scope
+                  message: API key requires payments:read
+                requestId: 00000000-0000-4000-8000-0000000000ff
+    PaymentNotFound:
+      description: "`paymentNotFound`: no such order for this key."
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            notFound:
+              value:
+                error:
+                  code: paymentNotFound
+                  message: Payment not found
+                requestId: 00000000-0000-4000-8000-0000000000ff
+    RateLimited:
+      description: |
+        Too many create requests, or a limit on the account or network was
+        reached. Wait before you try again.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    InternalError:
+      description: Server error. Keep the `requestId` for support.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
+  schemas:
+    PaymentStatus:
+      type: string
+      description: |
+        Raw order status.
+
+        | Status | Meaning |
+        | --- | --- |
+        | `payment_unpaid` | Waiting for the payer |
+        | `payment_started` | Payment detected, processing |
+        | `payment_payin_completed` | Incoming funds confirmed, payout not finished |
+        | `payment_bridging` | Funds are being routed, not finished |
+        | `payment_payout_started` | Payout in progress |
+        | `payment_payout_review` | Payout waiting for review, not finished |
+        | `payment_payout_completed` | Routed payment settled |
+        | `payment_completed` | Direct payment settled |
+        | `payment_bounced` | Could not be completed as quoted. Not always final |
+        | `payment_expired` | Not paid in time |
+        | `payment_refunded` | Refunded |
+      enum:
+        - payment_unpaid
+        - payment_started
+        - payment_payin_completed
+        - payment_bridging
+        - payment_payout_started
+        - payment_payout_completed
+        - payment_completed
+        - payment_bounced
+        - payment_payout_review
+        - payment_expired
+        - payment_refunded
+
+    MerchantStatus:
+      type: string
+      description: |
+        Simplified status for display. It reads `payment_completed` as soon as
+        the raw status reaches `payment_payin_completed`, before the payout
+        finishes. It is not proof of settlement.
+      enum:
+        - payment_unpaid
+        - payment_started
+        - payment_bridging
+        - payment_completed
+        - payment_bounced
+        - payment_payout_review
+        - payment_expired
+        - payment_refunded
+
+    PaymentType:
+      type: string
+      description: |
+        `exactIn` fixes the amount the payer sends. `exactOut` fixes the amount
+        the recipient gets. `anyAmount` accepts a variable deposit.
+      enum: [exactIn, exactOut, anyAmount]
+
+    DecimalAmount:
+      type: string
+      description: Positive decimal number in token units, as a string.
+      pattern: '^[0-9]+(\.[0-9]+)?$'
+
+    ChainIdInput:
+      type: [string, integer]
+      description: |
+        Chain ID, for example `"8453"` for Base, `"900"` for Solana and
+        `"1500"` for Stellar. See `GET /payments/supported`.
+
+    Display:
+      type: object
+      description: Text shown to the payer.
+      required: [title, currency]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          description: Longer text is cut to 128 characters.
+        description:
+          type: string
+          description: Longer text is cut to 512 characters.
+        currency:
+          type: string
+          minLength: 1
+          description: Display currency, for example `USD`.
+
+    CreatePaymentRequest:
+      description: |
+        Use the form that matches your app. The two forms exclude each other: a
+        Merchant request has no `destination`, a Wallet request always has one.
+      oneOf:
+        - $ref: '#/components/schemas/MerchantPaymentRequest'
+        - $ref: '#/components/schemas/WalletPaymentRequest'
+
+    MerchantPaymentRequest:
+      title: Merchant request
+      type: object
+      description: |
+        For Merchant apps. Funds settle to the wallet configured for the app.
+        Do not send `destination`, not even an empty one.
+      required: [display, source]
+      not:
+        required: [destination]
+      properties:
+        appId:
+          $ref: '#/components/schemas/RequestAppId'
+        orderId:
+          $ref: '#/components/schemas/RequestOrderId'
+        type:
+          type: string
+          enum: [exactIn]
+          default: exactIn
+          description: |
+            Fixes the amount the payer sends. The settled amount is lower by
+            the fee. `exactOut` needs `destination.amount`, so it does not fit
+            a request without `destination`.
+        provider:
+          $ref: '#/components/schemas/RequestProvider'
+        display:
+          $ref: '#/components/schemas/Display'
+        source:
+          type: object
+          description: What the payer sends.
+          required: [chainId, tokenSymbol, amount]
+          properties:
+            chainId:
+              $ref: '#/components/schemas/ChainIdInput'
+            tokenSymbol:
+              $ref: '#/components/schemas/RequestTokenSymbol'
+            tokenAddress:
+              $ref: '#/components/schemas/RequestTokenAddress'
+            amount:
+              $ref: '#/components/schemas/DecimalAmount'
+        webhookUrl:
+          $ref: '#/components/schemas/RequestWebhookUrl'
+        metadata:
+          $ref: '#/components/schemas/RequestMetadata'
+
+    WalletPaymentRequest:
+      title: Wallet request
+      type: object
+      description: |
+        For Wallet apps. You name the recipient. This contract requires
+        `display` and `destination.receiverAddress` for quotes as well as
+        orders. Send the same recipient in both, so that the quote includes
+        the recipient checks.
+
+        `exactIn` needs `source.amount`. `exactOut` needs `destination.amount`.
+        For `anyAmount`, leave both amounts out. The source must be a supported
+        stablecoin on Base, Solana or Stellar, and EURC is not supported. See
+        https://docs.rozo.ai/integration/api-doc/bridge-api/wallet-topup
+      required: [display, source, destination]
+      properties:
+        appId:
+          $ref: '#/components/schemas/RequestAppId'
+        orderId:
+          $ref: '#/components/schemas/RequestOrderId'
+        type:
+          allOf:
+            - $ref: '#/components/schemas/PaymentType'
+          default: exactIn
+        provider:
+          $ref: '#/components/schemas/RequestProvider'
+        display:
+          $ref: '#/components/schemas/Display'
+        source:
+          type: object
+          description: What the payer sends.
+          required: [chainId, tokenSymbol]
+          properties:
+            chainId:
+              $ref: '#/components/schemas/ChainIdInput'
+            tokenSymbol:
+              $ref: '#/components/schemas/RequestTokenSymbol'
+            tokenAddress:
+              $ref: '#/components/schemas/RequestTokenAddress'
+            amount:
+              $ref: '#/components/schemas/DecimalAmount'
+            stellarPayinMode:
+              type: string
+              enum: [dedicated_address]
+              description: |
+                Optional, for Stellar USDC as the source. Asks for a single-use
+                deposit address without a memo. ROZO enables it per app. See
+                https://docs.rozo.ai/integration/api-doc/bridge-api/stellar-usdc-no-memo
+        destination:
+          type: object
+          description: What the recipient gets, and where.
+          required: [chainId, tokenSymbol, receiverAddress]
+          properties:
+            chainId:
+              $ref: '#/components/schemas/ChainIdInput'
+            tokenSymbol:
+              $ref: '#/components/schemas/RequestTokenSymbol'
+            tokenAddress:
+              $ref: '#/components/schemas/RequestTokenAddress'
+            receiverAddress:
+              type: string
+              minLength: 1
+              description: Address of the recipient on the destination chain.
+            receiverMemo:
+              type: string
+              description: Memo for the recipient, when the recipient needs one.
+            amount:
+              $ref: '#/components/schemas/DecimalAmount'
+        partnerFeeBps:
+          type: integer
+          minimum: 0
+          maximum: 1000
+          description: |
+            Optional partner fee for this order in basis points. See
+            https://docs.rozo.ai/integration/api-doc/bridge-api/partner-fee
+        webhookUrl:
+          $ref: '#/components/schemas/RequestWebhookUrl'
+        metadata:
+          $ref: '#/components/schemas/RequestMetadata'
+      allOf:
+        - if:
+            properties:
+              type:
+                const: exactIn
+          then:
+            properties:
+              source:
+                required: [amount]
+        - if:
+            required: [type]
+            properties:
+              type:
+                const: exactOut
+          then:
+            properties:
+              destination:
+                required: [amount]
+
+    RequestAppId:
+      type: string
+      pattern: '^[A-Za-z0-9_-]{1,64}$'
+      description: Optional. The API key decides the app, and this value is replaced by the key's app.
+
+    RequestOrderId:
+      type: string
+      description: |
+        Your own unique reference. Optional for the server, but send it on
+        every create and save it first. It is the only way to find an order
+        when a create call has no usable response. Use only letters, digits,
+        `-`, `_` and `.`.
+
+    RequestProvider:
+      type: string
+      enum: [auto, rozo, near]
+      default: auto
+      description: Routing provider. Leave it out for automatic routing. `near` does not support `anyAmount`.
+
+    RequestTokenSymbol:
+      type: string
+      description: |
+        Token symbol, for example `USDC`. Some tokens can be used only as a
+        source. See `GET /payments/supported`.
+
+    RequestTokenAddress:
+      type: string
+      description: Optional. If you send it, it must be the supported contract for this chain and symbol.
+
+    RequestWebhookUrl:
+      type: string
+      format: uri
+      description: |
+        Optional public https URL. A webhook URL configured at
+        https://partners.rozo.ai replaces it.
+
+    RequestMetadata:
+      type: object
+      description: Optional JSON object, at most 4096 bytes when serialized. Do not put secrets in it.
+
+    PaymentCore:
+      type: object
+      description: Order fields shared by API responses and webhooks.
+      required:
+        - id
+        - appId
+        - status
+        - refundStatus
+        - type
+        - createdAt
+        - updatedAt
+        - isMerchant
+        - display
+        - source
+        - destination
+      properties:
+        id:
+          type: string
+          format: uuid
+        appId:
+          type: string
+        orderId:
+          type: [string, 'null']
+          description: Your reference. Null or missing if you did not send one.
+        status:
+          $ref: '#/components/schemas/PaymentStatus'
+        merchantStatus:
+          $ref: '#/components/schemas/MerchantStatus'
+          description: Present only when `isMerchant` is true. Not proof of settlement.
+        isMerchant:
+          type: boolean
+        errorCode:
+          type: [string, 'null']
+          description: Older error code. Null or missing when there is no problem. Prefer `bounceCode`.
+        errorMessage:
+          type: [string, 'null']
+        bounceCode:
+          type: string
+          description: |
+            Present only when `status` is `payment_bounced`, for example
+            `destination_no_trustline`, `underpaid` or `internal_error`. New
+            codes can be added.
+        refundStatus:
+          type: string
+          enum: [none, pending, sent, confirmed]
+        refundTxHash:
+          type: string
+          description: Present only when a refund transaction is known.
+        type:
+          $ref: '#/components/schemas/PaymentType'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+          description: Do not pay after this time. Missing on some old orders.
+        quoteExpiresAt:
+          type: string
+          format: date-time
+          description: End of the price lock. Present only for some sources, such as native coins.
+        provider:
+          type: string
+          description: Provider that runs this order, for example `rozo` or `near`. Never `auto`.
+        settlementMode:
+          type: string
+          enum: [stellar_direct]
+          description: Present only on direct Stellar orders.
+        display:
+          type: object
+          required: [title, currency]
+          properties:
+            title:
+              type: string
+            description:
+              type: [string, 'null']
+            currency:
+              type: string
+        source:
+          $ref: '#/components/schemas/PaymentSource'
+        destination:
+          $ref: '#/components/schemas/PaymentDestination'
+        amountMismatch:
+          $ref: '#/components/schemas/AmountMismatch'
+        paymentHold:
+          type: object
+          description: |
+            Present while received funds wait for a person to decide. Do not
+            pay again while it is set.
+          required: [kind]
+          properties:
+            kind:
+              type: string
+              enum: [mixed_tokens, late_payin, manual_review]
+        payout:
+          type: object
+          description: Present once the payout reported the amount it paid.
+          required: [actualAmount]
+          properties:
+            actualAmount:
+              type: string
+        quote:
+          $ref: '#/components/schemas/QuoteTier'
+
+    PaymentResponse:
+      description: An order.
+      allOf:
+        - $ref: '#/components/schemas/PaymentCore'
+        - type: object
+          required: [paymentLink]
+          properties:
+            paymentLink:
+              type: string
+              format: uri
+              description: Hosted checkout page for this order. Always present in API responses, never in webhooks.
+            merchant:
+              $ref: '#/components/schemas/MerchantInfo'
+            supportedTokens:
+              $ref: '#/components/schemas/OrderSupportedTokens'
+            feeInfo:
+              $ref: '#/components/schemas/FeeInfo'
+              description: Returned when the order is created. Not returned by later reads.
+            fee_breakdown:
+              $ref: '#/components/schemas/FeeBreakdown'
+            metadata:
+              type: object
+              description: The metadata you sent, without internal fields.
+
+    ReusedPaymentResponse:
+      description: An existing open Solana `anyAmount` order, returned instead of a new one.
+      allOf:
+        - $ref: '#/components/schemas/PaymentResponse'
+        - type: object
+          required: [reused]
+          properties:
+            reused:
+              type: boolean
+              const: true
+
+    PaymentSource:
+      type: object
+      description: Pay-in side. For an unpaid order these are the payment instructions.
+      required: [chainId, tokenSymbol, tokenAddress, amount, receiverAddress, fee]
+      properties:
+        chainId:
+          type: string
+        tokenSymbol:
+          type: string
+        tokenAddress:
+          type: string
+          description: Can be an empty string.
+        amount:
+          type: string
+          description: Amount to pay, in source token units.
+        receiverAddress:
+          type: string
+          description: |
+            Deposit address for this order. An empty string means there is no
+            payable address right now. Never reuse an address from another
+            order.
+        receiverMemo:
+          type: [string, 'null']
+          description: If it is not null, the payer must send exactly this memo.
+        fee:
+          type: string
+          description: |
+            ROZO fee, for display only. It is in source token
+            units, the same unit as `amount`. For a native coin such as ETH,
+            the fee is converted at the rate locked for this price. If there
+            is no valid locked rate, this field holds the unconverted USD
+            value. The payer must send the order's returned `source.amount`,
+            never an amount recomputed from the fee. An `anyAmount` order has
+            no fixed amount to send.
+        partnerFee:
+          type: string
+          description: Partner fee on top of `fee`. Present only when it applies.
+        partnerFeeBps:
+          type: integer
+        minAcceptedAmount:
+          type: string
+          description: Smallest amount accepted as full payment. Present only for some sources, such as native coins.
+        senderAddress:
+          type: [string, 'null']
+        txHash:
+          type: [string, 'null']
+        amountReceived:
+          type: [string, 'null']
+        confirmedAt:
+          type: [string, 'null']
+          format: date-time
+        stellarPayin:
+          type: object
+          description: |
+            Present only for `stellarPayinMode: dedicated_address`. Show the
+            address only when `proofVersion` is 2 and `status` is `ready`.
+          required: [mode, status, expiresAt]
+          properties:
+            mode:
+              type: string
+              enum: [dedicated_address]
+            proofVersion:
+              type: integer
+              enum: [2]
+            status:
+              type: string
+              enum: [pending, ready]
+            expiresAt:
+              type: [string, 'null']
+              format: date-time
+
+    PaymentDestination:
+      type: object
+      description: Payout side.
+      required: [chainId, receiverAddress, tokenSymbol, tokenAddress, amount]
+      properties:
+        chainId:
+          type: string
+        receiverAddress:
+          type: string
+        receiverMemo:
+          type: [string, 'null']
+        tokenSymbol:
+          type: string
+        tokenAddress:
+          type: string
+          description: Can be an empty string.
+        amount:
+          type: string
+          description: Quoted amount for the recipient, in destination token units.
+        txHash:
+          type: [string, 'null']
+        confirmedAt:
+          type: [string, 'null']
+          format: date-time
+
+    AmountMismatch:
+      type: object
+      description: Present when the received amount does not match the order.
+      required: [direction, expectedAmount, receivedAmount, remainingAmount, excessAmount, currency, detectedAt, updatedAt, reviewed, canTopUp, topUpBlockedReason]
+      properties:
+        direction:
+          type: string
+          enum: [underpay, overpay]
+        expectedAmount:
+          type: string
+        receivedAmount:
+          type: string
+        remainingAmount:
+          type: string
+        excessAmount:
+          type: string
+        currency:
+          type: string
+        detectedAt:
+          type: [string, 'null']
+          format: date-time
+        updatedAt:
+          type: [string, 'null']
+          format: date-time
+        reviewed:
+          type: boolean
+        canTopUp:
+          type: boolean
+          description: Ask the payer for the remaining amount only when this is true.
+        topUpBlockedReason:
+          type: [string, 'null']
+
+    MerchantInfo:
+      type: object
+      description: Merchant shown to the payer. Present only for Merchant apps.
+      required: [appId, name, logoUrl, description, settlement]
+      properties:
+        appId:
+          type: string
+        name:
+          type: [string, 'null']
+        logoUrl:
+          type: [string, 'null']
+        description:
+          type: [string, 'null']
+        settlement:
+          type: object
+          description: Where this order settles.
+          required: [chainId, tokenSymbol, tokenAddress, address]
+          properties:
+            chainId:
+              type: string
+            tokenSymbol:
+              type: string
+            tokenAddress:
+              type: string
+            address:
+              type: string
+        supportedTokens:
+          $ref: '#/components/schemas/OrderSupportedTokens'
+
+    OrderSupportedTokens:
+      type: object
+      description: What the app accepts. Not returned by the list operation.
+      required: [stablecoins, native]
+      properties:
+        stablecoins:
+          type: string
+          enum: [all]
+        native:
+          type: array
+          items:
+            type: object
+            required: [asset, symbol, chainId, chainName]
+            properties:
+              asset:
+                type: string
+              symbol:
+                type: string
+              chainId:
+                type: string
+              chainName:
+                type: string
+
+    FeeInfo:
+      type: object
+      description: Fee schedule used for the price.
+      required: [feePercentage, minimumFee, provider]
+      properties:
+        feePercentage:
+          type: string
+        minimumFee:
+          type: string
+        provider:
+          type: string
+        feeTier:
+          type: string
+        partnerFeeBps:
+          type: integer
+
+    FeeBreakdown:
+      type: object
+      description: |
+        The same fee split into parts, in USD. A null amount means the part is
+        not priced separately. It does not mean the part is free.
+      required: [platform_fee, rail_fee, bridge_fee, network_fee, total, unpriced]
+      properties:
+        platform_fee:
+          $ref: '#/components/schemas/FeeComponent'
+        rail_fee:
+          $ref: '#/components/schemas/FeeComponent'
+        bridge_fee:
+          $ref: '#/components/schemas/FeeComponent'
+        network_fee:
+          $ref: '#/components/schemas/FeeComponent'
+        total:
+          $ref: '#/components/schemas/FeeComponent'
+        unpriced:
+          type: array
+          items:
+            type: string
+
+    FeeComponent:
+      type: object
+      required: [amount, currency, source]
+      properties:
+        amount:
+          type: [string, 'null']
+        currency:
+          type: string
+          enum: [USD]
+        source:
+          type: string
+
+    QuoteTier:
+      type: object
+      description: Expected settlement time and fee rate. An estimate, not a guarantee.
+      required: [feeBps, timeTier, etaSeconds, routeClass]
+      properties:
+        feeBps:
+          type: number
+        timeTier:
+          type: string
+          enum: [fast, standard, slow_oft]
+        etaSeconds:
+          type: object
+          required: [min, max]
+          properties:
+            min:
+              type: integer
+            max:
+              type: integer
+        notice:
+          type: string
+        routeClass:
+          type: string
+        estimate:
+          type: boolean
+
+    QuoteResponse:
+      type: object
+      description: |
+        Price preview for `dryrun=true`. It is not an order: `id` and
+        `source.receiverAddress` are always null, and there is no
+        `paymentLink`.
+      required: [id, appId, orderId, status, type, source, destination, provider, feeInfo]
+      not:
+        required: [paymentLink]
+      properties:
+        id:
+          type: 'null'
+        appId:
+          type: string
+        orderId:
+          type: [string, 'null']
+        status:
+          type: string
+          const: dryrun
+        errorCode:
+          type: 'null'
+        type:
+          $ref: '#/components/schemas/PaymentType'
+        createdAt:
+          type: 'null'
+        updatedAt:
+          type: 'null'
+        expiresAt:
+          type: 'null'
+        display:
+          type: object
+          properties:
+            title:
+              type: [string, 'null']
+            description:
+              type: [string, 'null']
+            currency:
+              type: [string, 'null']
+        source:
+          type: object
+          required: [chainId, tokenSymbol, amount, receiverAddress, fee]
+          properties:
+            chainId:
+              type: string
+            tokenSymbol:
+              type: string
+            tokenAddress:
+              type: [string, 'null']
+            amount:
+              type: [string, 'null']
+              description: Amount the payer would send. Null means no price is available.
+            receiverAddress:
+              type: 'null'
+              description: Always null. A quote has no deposit address.
+            receiverMemo:
+              type: 'null'
+            fee:
+              type: [string, 'null']
+              description: |
+                ROZO fee, for display only. It is in source token
+                units, the same unit as `amount`. For a native coin such as ETH,
+                the fee is converted at the rate locked for this price. If there
+                is no valid locked rate, this field holds the unconverted USD
+                value. The payer must send the order's returned `source.amount`,
+                never an amount recomputed from the fee. An `anyAmount` order has
+                no fixed amount to send.
+            partnerFee:
+              type: [string, 'null']
+            partnerFeeBps:
+              type: [integer, 'null']
+            senderAddress:
+              type: 'null'
+            txHash:
+              type: 'null'
+            amountReceived:
+              type: 'null'
+            confirmedAt:
+              type: 'null'
+        destination:
+          type: object
+          required: [chainId, tokenSymbol, receiverAddress, amount]
+          properties:
+            chainId:
+              type: string
+            receiverAddress:
+              type: [string, 'null']
+            receiverMemo:
+              type: [string, 'null']
+              description: Can be null even if you sent a memo.
+            tokenSymbol:
+              type: string
+            tokenAddress:
+              type: [string, 'null']
+            amount:
+              type: [string, 'null']
+              description: Amount the recipient would get.
+            txHash:
+              type: 'null'
+            confirmedAt:
+              type: 'null'
+        metadata:
+          type: [object, 'null']
+        provider:
+          type: string
+          description: Provider this quote was priced for. Never `auto`.
+        feeInfo:
+          description: Null when no price is available.
+          oneOf:
+            - $ref: '#/components/schemas/FeeInfo'
+            - type: 'null'
+        fee_breakdown:
+          $ref: '#/components/schemas/FeeBreakdown'
+        quote:
+          $ref: '#/components/schemas/QuoteTier'
+        supportedTokens:
+          $ref: '#/components/schemas/OrderSupportedTokens'
+        paymentOption:
+          type: object
+          description: Present only on some Beta routes. If `available` is false, do not ask the user to pay.
+          required: [route, available, availabilityReason]
+          properties:
+            route:
+              type: string
+            available:
+              type: boolean
+            availabilityReason:
+              type: [string, 'null']
+            priceLocked:
+              type: boolean
+            amountIsEstimate:
+              type: boolean
+
+    PaymentListResponse:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaymentResponse'
+        pagination:
+          type: object
+          required: [total, limit, offset]
+          properties:
+            total:
+              type: integer
+            limit:
+              type: integer
+            offset:
+              type: integer
+
+    RegisterPayinRequest:
+      type: object
+      required: [txHash]
+      properties:
+        txHash:
+          type: string
+          minLength: 1
+          description: Transaction hash on the source chain, in that chain's normal format.
+        fromAddress:
+          type: string
+          description: Optional address of the payer.
+
+    PayinRegisteredResponse:
+      type: object
+      description: The report was accepted. Contains the current order.
+      required: [success, message, payment]
+      properties:
+        success:
+          type: boolean
+          const: true
+        message:
+          type: string
+        payment:
+          $ref: '#/components/schemas/PaymentResponse'
+
+    PayinNoticeResponse:
+      type: object
+      description: |
+        Short answer without the order. Read `message`: the hash may have been
+        recorded, or a different one may already be on the order.
+      required: [paymentId, message]
+      not:
+        required: [payment]
+      properties:
+        paymentId:
+          type: string
+          format: uuid
+        message:
+          type: string
+        source_tx_hash:
+          type: [string, 'null']
+        source_sender_address:
+          type: [string, 'null']
+
+    SupportedTokensResponse:
+      type: object
+      required: [provider, fees, data]
+      properties:
+        provider:
+          type: string
+          enum: [auto, rozo, near]
+        fees:
+          type: object
+          description: Public fee schedule by provider. A quote gives the fee for a specific payment.
+          additionalProperties:
+            type: object
+            required: [feePercentage, minimumFee]
+            properties:
+              feePercentage:
+                type: string
+              minimumFee:
+                type: string
+              feeTier:
+                type: string
+              note:
+                type: string
+        data:
+          type: array
+          description: One row for each chain and token.
+          items:
+            $ref: '#/components/schemas/SupportedToken'
+        paymentOptions:
+          type: array
+          description: Present only while certain Beta routes are open. These routes have their own order flow.
+          items:
+            type: object
+            required: [route, source, destination]
+            properties:
+              route:
+                type: string
+              source:
+                $ref: '#/components/schemas/ChainToken'
+              destination:
+                $ref: '#/components/schemas/ChainToken'
+              orderMode:
+                type: string
+              creationMode:
+                type: string
+              beta:
+                type: boolean
+
+    ChainToken:
+      type: object
+      required: [chainId, tokenSymbol]
+      properties:
+        chainId:
+          type: string
+        tokenSymbol:
+          type: string
+
+    SupportedToken:
+      type: object
+      required: [chainId, chainName, chainAliases, addressFormat, tokenSymbol, providers, destinationProviders]
+      properties:
+        chainId:
+          type: string
+        chainName:
+          type: string
+        chainAliases:
+          type: array
+          items:
+            type: string
+        addressFormat:
+          type: string
+          description: For example `evm`, `solana` or `stellar`.
+        tokenSymbol:
+          type: string
+        providers:
+          type: array
+          description: Providers that accept this token as a source.
+          items:
+            type: string
+            enum: [rozo, near]
+        destinationProviders:
+          type: array
+          description: Providers that can pay this token out. Empty means it can be used only as a source.
+          items:
+            type: string
+            enum: [rozo, near]
+        destinationMinimumFee:
+          type: string
+          description: Minimum fee when this token is the destination, for example `$0.10`.
+        optIn:
+          type: boolean
+          description: True when the token must be enabled for your app first.
+        beta:
+          type: boolean
+
+    ErrorResponse:
+      type: object
+      required: [error, requestId]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              description: Machine-readable code. New codes can be added.
+            message:
+              type: string
+              description: Text for developers. Do not match on it and do not show it unchecked to users.
+        requestId:
+          type: string
+          format: uuid
+          description: Give this to support.
+        data:
+          type: object
+          description: Extra details for some errors. When `data.errorCode` exists, it is more specific than `error.code`.
+
+    OrderConflictResponse:
+      allOf:
+        - $ref: '#/components/schemas/ErrorResponse'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/PaymentResponse'
+
+    WebhookEvent:
+      type: object
+      description: |
+        Webhook body. `data` has the same order fields as
+        `GET /payments/{paymentId}`, without `paymentLink`, `merchant` and
+        `metadata`.
+      required: [event_id, type, timestamp, data]
+      properties:
+        event_id:
+          type: string
+          format: uuid
+          description: ID of this delivery. A redelivery has a new one, so do not deduplicate on it alone.
+        type:
+          type: string
+          enum: [payment_payin_completed, payment_payout_completed, payment_bounced]
+        timestamp:
+          type: string
+          format: date-time
+        data:
+          $ref: '#/components/schemas/PaymentCore'

@@ -1,3 +1,4 @@
+# Kept for older clients. New integrations: use openapi-payment-v2.1.0.yaml in this directory.
 openapi: 3.0.3
 info:
   title: ROZO Payment API (Merchant)
