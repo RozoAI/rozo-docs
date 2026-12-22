@@ -20,7 +20,10 @@ The older [`docs/openapi-v2.0.0.yaml`](https://github.com/RozoAI/rozo-docs/blob/
 3. Check that the collection variable `baseUrl` is `https://intentapiv4.rozo.ai/functions/v1/payment-api`.
 4. Protected requests send `X-API-Key` with the value `{{apiKey}}`. Create a variable named `apiKey`, store it as a secret, and set it to your key. Do not share or export a collection that contains your key.
 5. Replace every placeholder, such as `YOUR_UNIQUE_ORDER_ID` and `G...YOUR_STELLAR_ADDRESS`, before you send a request.
-6. For `GET /payments/check` and `GET /payments`, clear the query parameters you do not need. The check request accepts only one lookup mode at a time.
+6. Duplicate the imported `POST /payments` request and rename the two copies:
+   * **Quote**: enable `dryrun` and set it to `true`. Use this one while you explore.
+   * **Create**: remove `dryrun`. Send it only when you want a real order.
+7. For `GET /payments/check` and `GET /payments`, clear the query parameters you do not need. The check request accepts only one lookup mode at a time.
 
 {% hint style="warning" %}
 Quote and create use the same request, `POST /payments`. It is a quote only while the query parameter `dryrun` is enabled and set to `true`. An import can set it to `false`. If `dryrun` is `false`, disabled or missing, the request creates a real order.
@@ -54,7 +57,7 @@ The key decides which app a request belongs to. If the request body has a differ
 
 ## Operations
 
-All paths use this base URL:
+Send the key on every operation marked **Yes**. All paths use this base URL:
 
 ```
 https://intentapiv4.rozo.ai/functions/v1/payment-api

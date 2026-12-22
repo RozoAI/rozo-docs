@@ -24,8 +24,8 @@ info:
     Send an **Orders** API key in the `X-API-Key` header, from your server
     only. An `appId` does not replace the key, and no Bearer token is needed.
     `GET /payments/supported` and `GET /payments/check` are public and need no
-    key. Never put a key in browser code, a mobile app, a chat message or a
-    shared prompt.
+    key. This contract requires the key on every other operation. Never put a
+    key in browser code, a mobile app, a chat message or a shared prompt.
 
     ## Typical flow
 
@@ -696,7 +696,7 @@ paths:
       operationId: checkPayment
       summary: Find a payment by transaction or deposit address
       description: |
-        Public lookup. Use exactly one of these four modes:
+        Public lookup. Use exactly one of these five modes:
 
         | Mode | Parameters | Orders created in the last |
         | --- | --- | --- |
@@ -704,14 +704,21 @@ paths:
         | Payout transaction | `destinationTxHash` | 90 days |
         | Either side (older clients) | `txHash` | 3 days |
         | Deposit address and memo | `receiverAddress` and `receiverMemo` together | 7 days |
+        | Dedicated Stellar address | `receiverAddress` alone | 7 days |
 
-        More than one hash parameter returns `400 invalidRequest`. So does an
-        address without a memo, with one exception: a single-use Stellar
-        address from an order created with `source.stellarPayinMode` has no
-        memo and is looked up by `receiverAddress` alone.
+        `txHash` is compared with pay-in transactions first. Payout
+        transactions are checked only when no pay-in matches, so a pay-in
+        match is returned even if a newer order has the same hash as its
+        payout. Use `sourceTxHash` or `destinationTxHash` to choose the side.
 
-        Do not combine a hash with the address parameters. Hashes are compared
-        exactly as stored. The newest matching order is returned.
+        `receiverAddress` alone works only for the single-use address of an
+        order created with `source.stellarPayinMode: dedicated_address`. Any
+        other address without its memo returns `400 invalidRequest`.
+
+        More than one hash parameter also returns `400 invalidRequest`. Do not
+        combine a hash with the address parameters. Hashes are compared
+        exactly as stored. If several orders match in the same comparison, the
+        most recently created one is returned.
       security: []
       parameters:
         - name: sourceTxHash
@@ -729,13 +736,13 @@ paths:
         - name: txHash
           in: query
           required: false
-          description: Matches either transaction. Kept for older clients. Prefer the two parameters above.
+          description: Checks pay-in transactions first, then payout transactions if none matches. Kept for older clients. Prefer the two parameters above.
           schema:
             type: string
         - name: receiverAddress
           in: query
           required: false
-          description: Deposit address of the order (`source.receiverAddress`). Send it with `receiverMemo`.
+          description: Deposit address of the order (`source.receiverAddress`). Send it with `receiverMemo`, unless it is a dedicated Stellar address.
           schema:
             type: string
         - name: receiverMemo
@@ -1287,10 +1294,10 @@ components:
       title: Wallet request
       type: object
       description: |
-        For Wallet apps. You name the recipient. Send the same
-        `destination.receiverAddress` for the quote and for the order. A quote
-        without a recipient skips the recipient checks, so its result can be
-        different from the order.
+        For Wallet apps. You name the recipient. This contract requires
+        `display` and `destination.receiverAddress` for quotes as well as
+        orders. Send the same recipient in both, so that the quote includes
+        the recipient checks.
 
         `exactIn` needs `source.amount`. `exactOut` needs `destination.amount`.
         For `anyAmount`, leave both amounts out. The source must be a supported
@@ -1588,7 +1595,14 @@ components:
           description: If it is not null, the payer must send exactly this memo.
         fee:
           type: string
-          description: ROZO fee. In source token units for stablecoins, in USD when the source is a native coin.
+          description: |
+            ROZO fee, for display only. It is in source token
+            units, the same unit as `amount`. For a native coin such as ETH,
+            the fee is converted at the rate locked for this price. If there
+            is no valid locked rate, this field holds the unconverted USD
+            value. The payer must send the order's returned `source.amount`,
+            never an amount recomputed from the fee. An `anyAmount` order has
+            no fixed amount to send.
         partnerFee:
           type: string
           description: Partner fee on top of `fee`. Present only when it applies.
@@ -1868,7 +1882,14 @@ components:
               type: 'null'
             fee:
               type: [string, 'null']
-              description: ROZO fee. In source token units for stablecoins, in USD when the source is a native coin.
+              description: |
+                ROZO fee, for display only. It is in source token
+                units, the same unit as `amount`. For a native coin such as ETH,
+                the fee is converted at the rate locked for this price. If there
+                is no valid locked rate, this field holds the unconverted USD
+                value. The payer must send the order's returned `source.amount`,
+                never an amount recomputed from the fee. An `anyAmount` order has
+                no fixed amount to send.
             partnerFee:
               type: [string, 'null']
             partnerFeeBps:
