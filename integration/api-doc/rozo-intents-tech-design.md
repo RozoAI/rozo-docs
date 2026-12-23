@@ -2,6 +2,8 @@
 
 A Rozo intent describes a requested payment outcome. Your application creates the request, the payer authorizes the source payment, and your application checks the destination result.
 
+<figure><img src="../../.gitbook/assets/Screenshot 2025-12-02 at 10.32.57 AM.png" alt="ROZO Intents design: Alice pays $1000 on Base, a relayer prefunds Bob on Stellar in about 5 seconds, then claims the bridged funds from the intent contract"><figcaption><p>Example: pay in on Base, pay out on Stellar. Design diagram from December 2025; the bridge rails and timing vary by route.</p></figcaption></figure>
+
 ```text
 Choose the task and supported route
                  ↓
