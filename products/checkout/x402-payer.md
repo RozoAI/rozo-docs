@@ -81,7 +81,7 @@ Sellers are always paid in USDC on Base, because x402 `exact` payments are token
 * **Per day:** at most $100 per key by default, adjustable per key.
 * **payTo allowlist:** you can also restrict a key to a list of `payTo` addresses.
 * **Minimum top up:** $5.
-* **Fees:** the top up carries a 1% fee. Each x402 payment from the balance costs only what the seller asks; ROZO adds no fee to it.
+* **Fees:** the top up carries a 1% fee, rounded down to the cent and taken out of the amount you pay: pay $5 and your balance gets $4.95. Top ups sent from Ethereum pay at least $0.10: pay $5 and your balance gets $4.90. Each x402 payment from the balance costs only what the seller asks; ROZO adds no fee to it.
 * **Agent key:** the first top up creates a key that starts with `ak_`. It is shown once, and the CLI stores it in `~/.rozo-checkout/x402-key` with owner only permissions. ROZO keeps only a hash of it.
 * **The key owns the balance.** Do not paste it into prompts, logs or tickets. If you lose it, create a new one and contact us to move the balance.
 * **Withdrawals:** not self serve yet. Email [hi@rozo.ai](mailto:hi@rozo.ai) with your masked key (for example `ak_...a1b2`) and the amount.
