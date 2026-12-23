@@ -17,7 +17,8 @@ What the Intent Pay API (Bridge & Wallet API and Merchant API) accepts and settl
 | EURC | Base, Stellar | EURC on Base or Stellar | Available on EURC routes (EURC to EURC only) |
 | ETH, BNB, SOL, POL | ETH on Ethereum, Base, Arbitrum; BNB on BNB Chain; SOL on Solana; POL on Polygon | USDC | Beta, invite-only ([Native coins](#native-coins-beta-invite-only)) |
 | USDT | TRON | USDC on Stellar or Base | Beta, dedicated route ([Payment options](#payment-options)) |
-| XLM, ZEC, on-chain BTC | Stellar, Zcash, Bitcoin | USDC | Not open to API apps by default, although the general live list shows them ([details](#listed-coins-that-are-off-for-api-apps)) |
+| XLM, ZEC | Stellar, Zcash | USDC | Not open to API apps by default, although the general live list shows them ([details](#listed-coins-that-are-off-for-api-apps)) |
+| BTC (on-chain) | Bitcoin | USDC on Base | Not open to API apps by default, although the general live list shows them ([details](#listed-coins-that-are-off-for-api-apps)) |
 
 Not offered through the API: USDT settlement (private beta), settlement in BTC or any native coin, and payout to bank accounts. Other assets in [Accepted cryptocurrencies](../../start/accepted-currencies.md) are paid through [Rozo Checkout](../../products/checkout/README.md). A token on two chains does not make every pair a route; confirm the pair with a [dryrun quote](api-for-advanced-used/get-fees.md).
 
@@ -68,7 +69,7 @@ Each entry describes one (chain, token) leg in Rozo's own naming:
 * `optIn`: `true` on a coin that is off unless Rozo has enabled it for the app. XLM needs the same enablement but does not carry this flag.
 * `beta`: `true` on some Beta entries. A missing flag does not mean GA; use the status in the table above.
 
-New chains and tokens appear here automatically as they are enabled. Without an API key or `appId`, the list covers every app, so an entry does not prove that your app can use it. Pass your `X-API-Key` or `?appId=<your appId>` to remove the coins that are off for your app, then confirm the pair with a dryrun.
+New chains and tokens appear here automatically as they are enabled. Without an API key or `appId`, the list is the public one, not filtered for your app, so an entry does not prove that your app can use it. Pass your `X-API-Key` or `?appId=<your appId>` to remove the coins that are off for your app, then confirm the pair with a dryrun.
 
 #### Payment options
 
