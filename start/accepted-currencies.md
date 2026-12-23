@@ -14,8 +14,8 @@ Using Phantom on Solana? Check the token on your order. [Phantom CASH](../integr
 
 | Currency | Where you can pay | Availability |
 | --- | --- | --- |
-| <img src="../.gitbook/assets/currencies/usdc.png" alt="" data-size="line"> USDC | Ethereum, Arbitrum, Base, BNB Chain, Polygon, Solana, Stellar, HyperEVM, Arc, Celo | Arc and Celo are available through dedicated Checkout pages (Celo Beta). HyperEVM is an API route. |
-| <img src="../.gitbook/assets/currencies/usdt.png" alt="" data-size="line"> USDT | Ethereum, Arbitrum, BNB Chain, Polygon, Solana, Celo, TRON, TON | Celo is Beta. Checkout has dedicated Celo, TRON and TON pages. The API offers TRON USDT through a separate Beta payment option settling in USDC on Base or Stellar. |
+| <img src="../.gitbook/assets/currencies/usdc.png" alt="" data-size="line"> USDC | Ethereum, Arbitrum, Base, BNB Chain, Polygon, Solana, Stellar, HyperEVM, Arc, Celo | Arc and Celo are available through dedicated Checkout pages (Celo Beta) and, in Beta with capacity limits, through the [API](../integration/api-doc/supported-tokens-and-chains.md#arc-and-celo-beta). HyperEVM is an API route. |
+| <img src="../.gitbook/assets/currencies/usdt.png" alt="" data-size="line"> USDT | Ethereum, Arbitrum, BNB Chain, Polygon, Solana, Celo, TRON, TON | Celo is Beta, in Checkout and the [API](../integration/api-doc/supported-tokens-and-chains.md#arc-and-celo-beta). Checkout has dedicated Celo, TRON and TON pages. The API offers TRON USDT through a separate Beta payment option settling in USDC on Base or Stellar. |
 | <img src="../.gitbook/assets/currencies/usdt0.svg" alt="" data-size="line"> USDT0 | Stellar | Beta. Use the Stellar asset code USDT0. API only, on specific routes. |
 | <img src="../.gitbook/assets/currencies/eurc.png" alt="" data-size="line"> EURC | Base, Stellar | API only, for payments and settlement on supported routes. |
 | <img src="../.gitbook/assets/currencies/ethereum.png" alt="" data-size="line"> ETH | Ethereum, Base, Arbitrum | Merchant API Beta by invitation. Checkout when offered on the invoice. |

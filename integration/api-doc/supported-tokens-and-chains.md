@@ -10,11 +10,15 @@ What the Intent Pay API (Bridge & Wallet API and Merchant API) accepts and settl
 | --- | --- | --- | --- |
 | USDC | Ethereum, Arbitrum, Base, BNB Chain, Polygon, Solana, Stellar, HyperEVM | USDC on Ethereum, Arbitrum, Base, BNB Chain, Polygon, Solana, Stellar, HyperEVM | GA |
 | USDT | Ethereum, Arbitrum, BNB Chain, Polygon, Solana | USDC on the chains above | GA (pay-in only) |
+| USDC | Arc | USDC on the chains above | Beta, pay-in only, capacity limits ([Arc and Celo](#arc-and-celo-beta)) |
+| USDC, USDT | Celo | USDC on the chains above | Beta, pay-in only, capacity limits ([Arc and Celo](#arc-and-celo-beta)) |
 | USDC or USDT | The chains listed in [USDT on Stellar](#usdt-on-stellar-beta) | USDT0 on Stellar | Beta, up to 10,000 USD per order |
 | USDT0 | Stellar | USDC on Stellar, Base or Solana | Beta, up to 10,000 USD per order |
 | EURC | Base, Stellar | EURC on Base or Stellar | Available on EURC routes (EURC to EURC only) |
 | ETH, BNB, SOL, POL | ETH on Ethereum, Base, Arbitrum; BNB on BNB Chain; SOL on Solana; POL on Polygon | USDC | Beta, invite-only ([Native coins](#native-coins-beta-invite-only)) |
 | USDT | TRON | USDC on Stellar or Base | Beta, dedicated route ([Payment options](#payment-options)) |
+| XLM, ZEC | Stellar, Zcash | USDC | Not open to API apps by default, although the general live list shows them ([details](#listed-coins-that-are-off-for-api-apps)) |
+| BTC (on-chain) | Bitcoin | USDC on Base | Not open to API apps by default, although the general live list shows them ([details](#listed-coins-that-are-off-for-api-apps)) |
 
 Not offered through the API: USDT settlement (private beta), settlement in BTC or any native coin, and payout to bank accounts. Other assets in [Accepted cryptocurrencies](../../start/accepted-currencies.md) are paid through [Rozo Checkout](../../products/checkout/README.md). A token on two chains does not make every pair a route; confirm the pair with a [dryrun quote](api-for-advanced-used/get-fees.md).
 
@@ -62,7 +66,10 @@ Each entry describes one (chain, token) leg in Rozo's own naming:
 * `destinationMinimumFee`: present only when the chain has its own minimum fee. Solana shows the conservative value (0.20 USD for a receiver that does not hold the token account yet; 0.01 USD when it already does), so read the exact fee for your receiver from a dryrun.
 * The top-level `fees` object is the rate card per rail (see [Get Fees](api-for-advanced-used/get-fees.md)).
 
-New chains and tokens appear here automatically as they are enabled.
+* `optIn`: `true` on a coin that is off unless Rozo has enabled it for the app. XLM needs the same enablement but does not carry this flag.
+* `beta`: `true` on some Beta entries. A missing flag does not mean GA; use the status in the table above.
+
+New chains and tokens appear here automatically as they are enabled. Without an API key or `appId`, the list is the public one, not filtered for your app, so an entry does not prove that your app can use it. Pass your `X-API-Key` or `?appId=<your appId>` to remove the coins that are off for your app, then confirm the pair with a dryrun.
 
 #### Payment options
 
@@ -92,6 +99,32 @@ Some routes cannot be created with a single `POST /payments` call. When such a r
 > - **Stellar**: `1500` or `"stellar"`
 >
 > Both formats are equivalent and interchangeable in all API requests.
+
+### Arc and Celo (beta)
+
+No invitation is needed. Your app must accept EVM pay-ins, and the network must be open: Rozo can pause Arc or Celo at any time, in which case it leaves the live list and orders return `chainTemporarilyUnavailable`.
+
+| Chain | Chain ID | Pay-in tokens | Settles in |
+| --- | --- | --- | --- |
+| Arc | `5042` | USDC | USDC on Ethereum, Arbitrum, Base, BNB Chain, Polygon, Solana, Stellar or HyperEVM |
+| Celo | `42220` | USDC, USDT | USDC on the same chains |
+
+* Create the order with the standard `POST /payments` call, using `exactIn` or `exactOut`. `anyAmount` is not supported from these chains.
+* Pay-in only. An order that pays out to Arc or Celo is rejected with `unsupportedDestinationChain`.
+* Both chains have per-order and total capacity limits, which can change. At capacity, new orders return HTTP `429` with `CHAIN_QUOTA_REACHED`. Try again later or offer another network.
+* On Arc, an amount above the per-order limit also returns `CHAIN_QUOTA_REACHED`, and a dryrun checks capacity at that moment.
+* On Celo, an amount above the per-order limit returns HTTP `400` with `amountExceedsLimit`. A Celo dryrun does **not** check these limits, so a successful quote can still be followed by a refusal when you create the order. Handle both errors on the create call.
+* A Celo payment is not credited before its block is final, which usually takes about 25 to 30 minutes. Further checks follow, so wait for the order status instead of relying on elapsed time.
+
+### Listed coins that are off for API apps
+
+`GET /payments/supported` without an API key or `appId` can also list these pay-in coins. Rozo uses them in its own Checkout and chat. They are off for other apps by default, and an order or dryrun from an app without access is rejected:
+
+| Coin | Chain ID | Access error for an otherwise valid request | Where a payer can use it |
+| --- | --- | --- | --- |
+| XLM | `1500` | `400` `invalidRequest` (`Native XLM payin on chain 1500 is not enabled for this app`) | [Rozo chat](https://rozo.ai/chat?beta=wallet) (Beta) |
+| ZEC | `9133` | `403` `ZEC_NOT_ENABLED` | [Zcash checkout](https://checkout.rozo.ai/zec) |
+| BTC (on-chain) | `9000` | `403` `BTC_APP_NOT_ALLOWED`. An app with access must also send its own `X-API-Key` | [On-chain Bitcoin (Beta)](../../products/checkout/btc-onchain.md) |
 
 ### Native coins (beta, invite only)
 
