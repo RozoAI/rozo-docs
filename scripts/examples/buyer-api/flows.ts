@@ -111,6 +111,8 @@ export function giftProgress(order: GiftOrder): Progress {
     return { stage: 'needs_attention', paid, delivered: false };
   }
   if (order.payment_status === 'expired') return { stage: 'expired_unpaid', paid: false, delivered: false };
+  if (order.payment_status === 'awaiting_funds' && (order.next_action?.type === 'contact_support' ||
+      (order.payment_detected || order.next_action?.type === 'wait'))) return { stage: 'needs_attention', paid, delivered: false };
   if (order.payment_status === 'awaiting_funds') return { stage: 'awaiting_payment', paid: false, delivered: false };
   if (!paid) return { stage: 'unknown', paid: false, delivered: false };
   if (order.fulfillment_status === 'ready_to_claim' || order.fulfillment_status === 'completed') {
@@ -146,6 +148,10 @@ export async function transferWithStellarUsdc(client: BuyerClient, input: {
     destination: input.destination,
   };
   const quote = await client.quoteTransfer(request);
+  const validAmount = (value: string) => typeof value === 'string' && /^\d+(?:\.\d+)?$/.test(value) && /[1-9]/.test(value);
+  if (quote.paymentOption?.available === false || !validAmount(quote.source.amount) || !validAmount(quote.destination.amount)) {
+    throw new Error('No payable quote. Do not send funds.');
+  }
   const accepted = await input.confirm({
     youSend: `${quote.source.amount} USDC on Stellar`,
     fee: `${quote.source.fee ?? 'see order'} USDC`,
@@ -158,7 +164,7 @@ export async function transferWithStellarUsdc(client: BuyerClient, input: {
   try {
     payment = await client.createTransfer({ ...request, orderId: input.orderId });
   } catch (error) {
-    if (!(error instanceof TransportError)) throw error; // a stated refusal: nothing was created
+    if (!(error instanceof TransportError) && !(error instanceof ApiError && error.status >= 500)) throw error;
     // No answer: the order may exist. Read it back; never create again.
     try {
       payment = await client.lookupPayment(input.appId, input.orderId);
@@ -166,6 +172,11 @@ export async function transferWithStellarUsdc(client: BuyerClient, input: {
       return { outcome: 'unresolved', orderId: input.orderId };
     }
     if (payment.status !== 'payment_unpaid') return { outcome: 'recovered', payment, progress: transferProgress(payment) };
+  }
+  if (payment.source.amount !== quote.source.amount || payment.destination.amount !== quote.destination.amount ||
+      payment.destination.receiverAddress !== input.destination.receiverAddress ||
+      payment.destination.chainId !== input.destination.chainId || payment.destination.tokenSymbol !== input.destination.tokenSymbol) {
+    throw new Error('Order differs from the quote. Review the existing order and confirm again before paying.');
   }
   return { outcome: 'awaiting_payment', payment, instructions: transferPayInstructions(payment, now()) };
 }

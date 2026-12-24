@@ -227,6 +227,8 @@ test('gift card: review states stop the flow and never ask for a second payment'
   const order = await client.getGiftOrder(result.order.order_id);
   assert.deepEqual(giftProgress(order), { stage: 'needs_attention', paid: true, delivered: false });
   assert.throws(() => giftPayInstructions(order, server.now()));
+  const waiting = { ...order, payment_status: 'awaiting_funds', fulfillment_status: 'pending', next_action: { type: 'wait' } } as GiftOrder;
+  assert.equal(giftProgress(waiting).stage, 'needs_attention');
   const odd = { ...order, payment_status: 'something_new', fulfillment_status: 'pending' } as GiftOrder;
   assert.equal(giftProgress(odd).stage, 'unknown');
 });

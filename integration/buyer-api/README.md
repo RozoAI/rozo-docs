@@ -33,7 +33,7 @@ Alex can come back tomorrow with the same `user_id` and a different `session_id`
 | `user_id` | Yes | Identifies the buyer within your app. Keep it stable across chats. |
 | `conversation_id` | No | Tells your app which of that buyer’s conversations should receive order updates. |
 
-For example, the same buyer can place orders in two chats. Your backend receives the status webhook for each order and routes it to the matching chat. If you omit `conversation_id`, use `user_id` and the order ID to choose a private destination. Do not guess the most recent chat.
+For example, the same buyer can place orders in two chats. In this proposal your backend would receive a status webhook and route it to the matching chat. For current gift purchases, poll the order endpoint. If you omit `conversation_id`, use `user_id` and the order ID to choose a private destination. Do not guess the most recent chat.
 
 Keep `session_id` internal. Neither identifier grants access to a gift card. Verify the buyer before revealing a code.
 
@@ -110,7 +110,7 @@ For a user who holds a payment link from a supported service. No API key; order 
 
 1. `POST https://apiserver.mpprouter.dev/v1/services/rozo-agent-api/quote-invoice` with `{"url": "<payment link>"}` returns `original`, `serviceFee`, `callerPays`, the accepted `supportedSources` and a short-lived `quoteReceipt`.
 2. After the user confirmed `callerPays`, `POST .../create-invoice` with the link, `"source": {"chainId": "1500", "tokenSymbol": "USDC"}` and the `quoteReceipt`. It returns `rozoPaymentId`. Creating is idempotent per link while the order is unpaid.
-3. Read the deposit instructions from `GET https://intentapiv4.rozo.ai/functions/v1/payment-api/payments/{rozoPaymentId}` and pay `source.amount` to `source.receiverAddress` with `source.receiverMemo`.
+3. Read the deposit instructions from `GET https://intentapiv4.rozo.ai/functions/v1/payment-api/payments/{rozoPaymentId}` and check the [pre-payment requirements](../../products/checkout/bulk-and-agents.md). A reused payment may specify a different asset or chain. Check the actual chain, token, amount, memo and both expiry times. Check invoice status before sending. Stop if funds have been detected, either record is no longer payable, or there is too little time. If the price changes, ask the user to confirm again. Only then pay the exact order amount using its destination and memo instructions.
 4. Poll `GET .../invoice-status?rozo_payment_id={rozoPaymentId}`. The invoice is paid only when the invoice provider itself reports it settled. `payment_completed` on the payment record alone is the transfer leg, not the invoice.
 
 Rozo cannot see the balance inside the merchant's own account. Tell the user to confirm the credit there. Every safety check, error code and limit is in [Bulk Purchases and Agents](../../products/checkout/bulk-and-agents.md).

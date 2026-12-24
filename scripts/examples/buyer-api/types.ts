@@ -42,6 +42,7 @@ export interface TransferRequest {
 
 export interface TransferQuote {
   status: 'dryrun';
+  paymentOption?: { available: boolean };
   source: TokenRef & { amount: string; fee?: string };
   destination: TokenRef & { amount: string };
   feeInfo?: { feePercentage?: string; minimumFee?: string; provider?: string };
@@ -114,6 +115,7 @@ export type GiftNextAction =
   | { type: 'claim_with_guest_session' | 'wait' | 'requote' | 'contact_support' | 'none'; poll_after_seconds?: number };
 
 export interface GiftOrder {
+  payment_detected?: boolean;
   order_id: string;
   product_id: string;
   face: Money;

@@ -118,6 +118,7 @@ export class MockServer {
           provider: 'rozo', feeInfo: { feePercentage: '0.1%', minimumFee: '$0.01', provider: 'rozo' } });
       }
       if (typeof body.orderId !== 'string') return paymentError(400, 'invalidRequest');
+      if ([...this.#payments.values()].some(item => item.orderId === body.orderId)) return paymentError(409, 'orderIdConflict');
       const id = uuid(++this.#seq);
       const payment: Payment = {
         id, orderId: body.orderId, status: 'payment_unpaid', expiresAt: this.#iso(3600),
