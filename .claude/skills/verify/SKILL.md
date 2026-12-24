@@ -8,7 +8,11 @@ user-invocable: true
 
 Run from the repo root. The site is rendered by GitBook, and there is no local preview or link checker in this repo.
 
-**Allow-rule.** Start every command here with `env -i` and only the variables shown, never the inherited shell environment, and exercise only the flows this skill names as mock. Anything else needs the founder.
+**Allow-rule.** Start every command here with `env -i`, a throwaway home and only the variables shown. Never pass the inherited shell environment or your real home: tools find saved logins there. Exercise only the flows this skill names as mock. Anything else needs the founder.
+
+```sh
+H="$(mktemp -d)"    # once per shell, before anything else; a command stops if H is not set
+```
 
 ## Markdown pages
 
@@ -20,20 +24,20 @@ Run from the repo root. The site is rendered by GitBook, and there is no local p
 ## OpenAPI files (`docs/openapi-*.yaml`)
 
 ```sh
-env -i PATH="$PATH" HOME="$HOME" node scripts/validate-openapi.mjs    # or add one file path
+env -i PATH="$PATH" HOME="${H:?}" node scripts/validate-openapi.mjs    # or add one file path
 ```
 
-CI runs the same command with Node 22. It first installs its own pinned packages from npm, so it needs network access.
+CI runs the same command with Node 22. It first installs its own pinned packages from npm, so it needs network access and is slower with a throwaway home.
 
 ## Buyer API example (`scripts/examples/buyer-api`)
 
 Mock flow: run it from that folder with Node 22.18 or later. It has a mock server: no key, no funds.
 
 ```sh
-env -i PATH="$PATH" HOME="$HOME" node run-offline.ts                  # read the printed steps
-env -i PATH="$PATH" HOME="$HOME" node --test buyer-api.test.ts
-env -i PATH="$PATH" HOME="$HOME" npm ci --ignore-scripts
-env -i PATH="$PATH" HOME="$HOME" npm run typecheck
+env -i PATH="$PATH" HOME="${H:?}" node run-offline.ts                  # read the printed steps
+env -i PATH="$PATH" HOME="${H:?}" node --test buyer-api.test.ts
+env -i PATH="$PATH" HOME="${H:?}" npm ci --ignore-scripts
+env -i PATH="$PATH" HOME="${H:?}" npm run typecheck
 ```
 
 ## Not checkable here
