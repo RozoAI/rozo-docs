@@ -38,6 +38,7 @@ This catalog links to the documentation for each capability. It is a discovery m
 | Settle an existing Coinbase-hosted invoice | [Checkout](../products/checkout/README.md), web/CLI/MCP/skill | Supported invoice and payment method; web-only methods are identified there |
 | Batch supported purchases | [Bulk Purchases and Agents](../products/checkout/bulk-and-agents.md) | Follow the documented batch and payment limits |
 | Pay an x402 endpoint | [x402 Payer](../products/checkout/x402-payer.md) | Separate protocol flow and supported settlement requirements |
+| Buy for a user: transfers, hosted invoices and gift cards | [Buyer API Quick Start](../integration/buyer-api/README.md) | Separate credential per service; gift cards are limited access. See the [endpoint index](../integration/buyer-api/endpoint-index.md) |
 
 ## Integration operations
 

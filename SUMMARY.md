@@ -51,6 +51,9 @@
     * [Merchant API Keys](integration/api-doc/merchant-api-keys.md)
     * [API Doc (POSTMAN)](integration/api-doc/api-doc-postman.md)
     * [Webhook](integration/api-doc/api-for-advanced-used/webhook.md)
+* [Buyer API Quick Start](integration/buyer-api/README.md)
+  * [Endpoint Index and Access](integration/buyer-api/endpoint-index.md)
+  * [Offline TypeScript Example](integration/buyer-api/offline-example.md)
 
 ## PRODUCTS
 
