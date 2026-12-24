@@ -60,7 +60,7 @@ export function transferPayInstructions(payment: Payment, now: Date): StellarPay
 /** Stellar USDC instructions of a gift card order (gift purchase API). */
 export function giftPayInstructions(order: GiftOrder, now: Date): StellarPayInstructions {
   const action = order.next_action;
-  if (order.payment_status !== 'awaiting_funds' || action.type !== 'pay') refuse('the order is not waiting for a payment');
+  if (order.payment_detected || order.payment_status !== 'awaiting_funds' || action.type !== 'pay') refuse('the order is not waiting for a payment');
   const payment = action.payment;
   if (payment.chainId !== STELLAR_CHAIN_ID || payment.tokenSymbol !== 'USDC') refuse('the order is not a Stellar USDC pay-in');
   checkCommon(payment.receiverAddress, payment.amount, action.pay_by, now);

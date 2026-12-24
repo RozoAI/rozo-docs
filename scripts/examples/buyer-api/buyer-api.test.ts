@@ -206,6 +206,7 @@ test('gift card: payment received, card ready and card revealed are three differ
   if (result.outcome !== 'awaiting_payment') throw new Error('setup failed');
   const id = result.order.order_id;
   assert.deepEqual(giftProgress(await client.getGiftOrder(id)), { stage: 'awaiting_payment', paid: false, delivered: false });
+  assert.throws(() => giftPayInstructions({ ...result.order, payment_detected: true }, server.now()), /not waiting for a payment/);
 
   server.giftPayinConfirmed(id);
   const paid = await client.getGiftOrder(id);
