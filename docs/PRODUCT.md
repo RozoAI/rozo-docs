@@ -30,9 +30,3 @@ This is a maintainer doc and a deliberate exception to "every new page goes into
 ## Values behind it
 
 Users control their own funds, open systems are better than closed networks, and users are protected through mechanisms, not promises (`start/vision-and-missions.md`).
-
-## Open questions for the founder
-
-- Which reader comes first when a page cannot serve merchants, wallets and agents equally well?
-- Should the docs be offered in languages other than English?
-- What tells us a page works: a first successful API call, fewer support questions, or something else?

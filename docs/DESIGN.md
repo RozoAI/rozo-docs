@@ -26,9 +26,3 @@ This is a maintainer doc and a deliberate exception to "every new page goes into
 - Dates as `2026-06-21` or `Jun 21, 2026`. Times in 24h with the timezone.
 - Shorten addresses to the first 6 and last 4 characters. OpenAPI examples must not contain real-looking addresses or keys; the validator rejects them.
 - Label sample data as sample data.
-
-## Open questions for the founder
-
-- Some pages use emoji in titles and icons, but the design system says no emoji. Remove them?
-- The company name appears as both "Rozo" and "ROZO" in these docs. Which form is right in running text?
-- The media kit says "Visa for stablecoins", while the vision page says "not another layer on top of old payment rails". Which line should new pages follow?
