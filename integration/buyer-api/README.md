@@ -26,16 +26,16 @@ Mobile airtime and travel eSIMs have no public purchase API. See the [endpoint i
 
 ![A chat about a gift card. The header points to session_id sess_42, and Alex’s avatar points to user_id user_123.](buyer-routing.png)
 
-Alex can come back tomorrow with the same `user_id` and a different `session_id`. Keep the session ID inside your app. To route updates to a particular thread, your app can supply an optional `conversation_id` under the proposed design. These fields are not live purchase parameters.
+In the picture, `user_123` identifies Alex and `sess_42` identifies this chat. If Alex starts a new chat tomorrow, keep the same `user_id` and use a new `session_id`. Here `session_id` is an opaque chat reference. Never use a login credential for it. These fields are not live purchase parameters.
 
 | Field | Required in the proposal? | Purpose |
 | --- | --- | --- |
 | `user_id` | Yes | Identifies the buyer within your app. Keep it stable across chats. |
-| `conversation_id` | No | Tells your app which of that buyer’s conversations should receive order updates. |
+| `session_id` | No | Tells your app which of that buyer’s conversations should receive order updates. |
 
-For example, the same buyer can place orders in two chats. In this proposal your backend would receive a status webhook and route it to the matching chat. For current gift purchases, poll the order endpoint. If you omit `conversation_id`, use `user_id` and the order ID to choose a private destination. Do not guess the most recent chat.
+For example, the same buyer can place orders in two chats. In this proposal your backend would receive a status webhook and route it to the matching chat. For current gift purchases, poll the order endpoint. If you omit `session_id`, use `user_id` and the order ID to choose a private destination. Do not guess the most recent chat.
 
-Keep `session_id` internal. Neither identifier grants access to a gift card. Verify the buyer before revealing a code.
+Neither identifier grants access to a gift card. Verify the buyer before revealing a code.
 
 ## Two credentials, never interchangeable
 
