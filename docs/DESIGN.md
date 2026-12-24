@@ -1,6 +1,8 @@
 # Design principles: ROZO docs
 
-The full visual rules, tokens and master design prompt are in `contact/media-kit/design-system.md`. This page only covers how to apply them to documentation. For maintainers; not part of the site navigation.
+The full visual rules, tokens and master design prompt are in `contact/media-kit/design-system.md`. This page only covers how to apply them to documentation.
+
+This is a maintainer doc and a deliberate exception to "every new page goes into `SUMMARY.md`": do not add it there.
 
 ## Page structure
 

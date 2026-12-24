@@ -1,6 +1,8 @@
 # Product principles: ROZO docs
 
-What this documentation is for. Drawn from `README.md`, `CONTRIBUTING.md` and the pages under `start/`. For maintainers; not part of the site navigation.
+What this documentation is for. Drawn from `README.md`, `CONTRIBUTING.md` and the pages under `start/`.
+
+This is a maintainer doc and a deliberate exception to "every new page goes into `SUMMARY.md`": do not add it there.
 
 ## Who it is for
 
