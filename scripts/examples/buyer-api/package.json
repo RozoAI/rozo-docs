@@ -1,0 +1,16 @@
+{
+  "name": "rozo-docs-buyer-api-example",
+  "private": true,
+  "type": "module",
+  "description": "Offline Buyer API example: quote, confirm, create and read, with a mock server. No network, no funds.",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "start": "node run-offline.ts",
+    "test": "node --test buyer-api.test.ts",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "devDependencies": {
+    "@types/node": "22.19.3",
+    "typescript": "5.9.3"
+  }
+}
