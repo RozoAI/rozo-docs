@@ -20,6 +20,21 @@ Rozo does not have one universal purchase endpoint. Each capability has its own 
 
 Mobile airtime and travel eSIMs have no public purchase API. See the [endpoint index](endpoint-index.md#not-available-as-a-public-api).
 
+## Which buyer? Which chat? (Proposed)
+
+> **Design preview.** These fields are not part of the live purchase endpoints. Keep using the credentials and request formats documented below.
+
+![One buyer, user_123, has orders in chat A and chat B. Without a conversation ID, the app chooses where to send the update.](buyer-routing.png)
+
+| Field | Required in the proposal? | Purpose |
+| --- | --- | --- |
+| `user_id` | Yes | Identifies the buyer within your app. Keep it stable across chats. |
+| `conversation_id` | No | Tells your app which of that buyer’s conversations should receive order updates. |
+
+For example, the same buyer can place orders in two chats. Your backend receives the status webhook for each order and routes it to the matching chat. If you omit `conversation_id`, use `user_id` and the order ID to choose a private destination. Do not guess the most recent chat.
+
+Keep `session_id` internal. Neither identifier grants access to a gift card. Verify the buyer before revealing a code.
+
 ## Two credentials, never interchangeable
 
 | | Orders key | Buyer Bearer |
