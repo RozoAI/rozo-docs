@@ -91,7 +91,7 @@ Before anything is paid, the chat shows what you pay, what the recipient gets, t
 
 Open [Rozo chat](https://rozo.ai/chat?beta=wallet) and enter a brand, country and amount, for example `GrabFood Thailand 50 THB`. The card shows the issuing country, available amounts and current price. Select **Change country** to see other regions for the brand. Netflix and Steam availability also depends on the country. OpenAI gift cards are for US accounts only and come in fixed amounts.
 
-Choose a payment asset offered on the quote, then select **Create order**. Each card has a maximum face value of 120 USD. The order limits are 10 per browser and 100 across the site per UTC day. An estimate cannot be used to create an order. Gift cards carry no ROZO service fee; your wallet still charges its own network fee.
+Choose a payment asset offered on the quote, then select **Create order**. Each card has a maximum face value of 250 USD. The order limits are 10 per browser and 100 across the site per UTC day. An estimate cannot be used to create an order. Gift cards carry no ROZO service fee; your wallet still charges its own network fee.
 
 Check the network, asset, amount, recipient and deadline on the order. Phantom can open a wallet confirmation for eligible Solana orders. For Stellar USDC in [Rozo Wallet](https://agent-beta.rozo.ai), use **Confirm in Rozo Wallet**. Pay once and keep your order number.
 
@@ -122,12 +122,15 @@ Remote MCP over streamable HTTP:
 https://mcp.rozo.ai/mcp?src=docs
 ```
 
-The server holds no private keys, signs nothing and never custodies funds; the user pays from their own wallet. An order that is never funded expires and costs nothing. It exposes 13 tools:
+The server holds no private keys, signs nothing and never custodies funds; the user pays from their own wallet. An order that is never funded expires and costs nothing. It exposes 24 tools:
 
 | Group | Tools |
 | --- | --- |
 | Pay an invoice | `supported_coins`, `quote_invoice`, `create_deposit_order`, `payment_status` |
 | Find a service and a way to pay it (read-only) | `payment_options`, `list_crypto_merchants`, `find_crypto_merchant` |
+| Gift cards (Beta) | `gift_catalog_search`, `gift_product_detail`, `gift_quote`, `gift_create_order`, `gift_order_status`, `gift_list_orders`. They need a gift buyer token, created at [rozo.ai/connect-agent](https://rozo.ai/connect-agent) and set on the connection as the `X-Rozo-Gift-Buyer-Token` header. Never paste the token into a chat |
+| Pay an invoice by UPI (payers in India) | `upi_create_checkout`, which returns a checkout page where the payer signs in and pays |
+| Bridge USDC between Base and Stellar | `bridge_supported`, `bridge_quote`, `bridge_create_order`, `bridge_status` |
 | Fund a Stellar wallet | `funding_capabilities`, `stellar_wallet_quote`, `stellar_wallet_create_order`, `stellar_wallet_order_status`, `stellar_wallet_get_signing_request`, `stellar_wallet_submit_signed`; see [Open a Stellar Wallet](../../integration/api-doc/funding/stellar-wallet-onboarding.md) |
 
 The invoice flow is `quote_invoice`, then `create_deposit_order`, then the user sends from their own wallet, then `payment_status`.
